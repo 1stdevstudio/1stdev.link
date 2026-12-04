@@ -206,6 +206,28 @@ export function generateSecureOtp(): string {
 /**
  * Dispatch verification email. Preview is opt-in for local development only.
  */
+
+/** No external assets or tracking. Functional OTP email for login/claim only. */
+export function renderOtpEmailHtml(code:string,purpose:string):string {
+  const isClaim=purpose==='claim';
+  const heading=isClaim?'Kode klaim akun':'Kode masuk akun';
+  const detail=isClaim?'Gunakan kode ini untuk menyelesaikan klaim workspace Anda.':'Gunakan kode ini untuk menyelesaikan proses masuk akun Anda.';
+  const verified=/^\d{6}$/.test(code)?code:'------';
+  return [
+    '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>',
+    '<body style="margin:0;background:#f7f5f2;font-family:Arial,Helvetica,sans-serif;color:#24222a">',
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f7f5f2;border-collapse:collapse"><tr><td align="center" style="padding:32px 14px">',
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border-collapse:collapse">',
+    '<tr><td style="padding:27px 30px;border-bottom:1px solid #e9e3e2"><strong style="font-size:22px">1stdev.link</strong><span style="float:right;font-size:11px;color:#70445f;letter-spacing:1px">KEAMANAN AKUN</span></td></tr>',
+    '<tr><td style="padding:32px 30px"><h1 style="font-size:23px;margin:0 0 14px;line-height:1.3">'+heading+'</h1>',
+    '<p style="font-size:15px;line-height:1.7;color:#514a53;margin:0 0 26px">'+detail+'</p>',
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="background:#f1edf0;padding:25px 8px;font-family:Consolas,Menlo,monospace;font-weight:700;font-size:35px;letter-spacing:7px;color:#342a34">'+verified+'</td></tr></table>',
+    '<p style="font-size:13px;line-height:1.7;color:#514a53;margin:24px 0 0">Kode berlaku <strong>10 menit</strong> dan dibatasi hingga 3 percobaan yang gagal.</p></td></tr>',
+    '<tr><td style="padding:20px 30px;border-top:1px solid #e9e3e2;font-size:12px;line-height:1.65;color:#746a73">Jangan bagikan kode ini kepada siapa pun. Jika Anda tidak meminta kode ini, abaikan email ini.</td></tr>',
+    '</table></td></tr></table></body></html>'
+  ].join('');
+}
+
 export async function sendOtpEmail(
   apiKey: string | undefined,
   toEmail: string,
@@ -213,9 +235,11 @@ export async function sendOtpEmail(
   purpose: string,
   allowPreview = false,
   fromAddress = '1stdev.link Security <no-reply@otp.1stdev.link>',
-  nativeEmail?: {send(message:{from:{address:string;name:string};to:string[];subject:string;text:string}):Promise<unknown>},
+  nativeEmail?: {send(message:{from:{address:string;name:string};to:string[];subject:string;text:string;html:string}):Promise<unknown>},
   transport: 'resend'|'cloudflare' = 'resend'
 ): Promise<{ success: boolean; preview?: string; error?: string }> {
+  if(!/^\d{6}$/.test(code))return {success:false,error:'Invalid OTP'};
+  const html=renderOtpEmailHtml(code,purpose);
   // Fail closed if the account is not yet entitled to send to all recipients.
   if (transport === 'cloudflare') {
     if (typeof nativeEmail?.send !== 'function')
@@ -230,7 +254,8 @@ export async function sendOtpEmail(
         from: { address: sender, name: displayName },
         to: [toEmail],
         subject: `Your ${purpose === 'claim' ? 'Account Claim' : 'Login'} Code: ${code}`,
-        text: `Your 1stdev.link ${purpose === 'claim' ? 'account claim' : 'login'} code is: ${code}\nValid for 10 minutes. Never share this code.`
+        text: `Your 1stdev.link ${purpose === 'claim' ? 'account claim' : 'login'} code is: ${code}\nValid for 10 minutes. Never share this code.`,
+        html
       });
       return { success: true };
     } catch {
@@ -252,20 +277,8 @@ export async function sendOtpEmail(
           from: fromAddress,
           to: [toEmail],
           subject: `Your ${purpose === 'claim' ? 'Account Claim' : 'Login'} Code: ${code}`,
-          html: `
-            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #0c0d12; color: #fff; padding: 40px; border-radius: 16px; max-width: 460px; margin: auto;">
-              <h2 style="color: #fff; margin-bottom: 8px;">1stdev.link Security</h2>
-              <p style="color: #9ca3af; font-size: 14px; margin-bottom: 24px;">
-                Use the verification code below to complete your ${purpose === 'claim' ? 'workspace claim' : 'secure login'}.
-              </p>
-              <div style="background-color: #181920; padding: 18px; border-radius: 12px; text-align: center; font-family: monospace; font-size: 32px; font-weight: bold; letter-spacing: 6px; color: #38bdf8;">
-                ${code}
-              </div>
-              <p style="color: #6b7280; font-size: 12px; margin-top: 24px;">
-                This code is valid for 10 minutes and will self-destruct after 3 incorrect attempts. Never share this code.
-              </p>
-            </div>
-          `,
+          html,
+          text: `Kode ${purpose === 'claim' ? 'klaim akun' : 'login'} 1stdev.link Anda: ${code}. Berlaku 10 menit. Jangan bagikan kode ini.`,
         }),
       });
     };
