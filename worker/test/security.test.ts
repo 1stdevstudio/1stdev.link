@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import app from '../src/index.js';
 import { MockD1, MockKV } from './mocks.js';
-import { validateDestinationUrl, sendOtpEmail } from '../src/security.js';
+import { validateDestinationUrl, sendOtpEmail, renderOtpEmailHtml } from '../src/security.js';
 import { renderBioPage } from '../src/bio.js';
 import { ATTEMPT_CHALLENGE_SQL } from '../src/authChallenges.js';
 import type { Env } from '../src/types.js';
@@ -187,4 +187,17 @@ test('Cloudflare native rejection does not expose a real OTP', async () => {
   assert.equal(result.success,false);
   assert.equal(result.preview,undefined);
   assert.doesNotMatch(JSON.stringify(result),/999999/);
+});
+
+test('OTP email looks professional and stays focused on the verification code',()=>{
+  const html=renderOtpEmailHtml('123456','login');
+  assert.match(html,/1stdev.link/);
+  assert.match(html,/Kode masuk akun/);
+  assert.match(html,/123456/);
+  assert.match(html,/10 menit/);
+  assert.ok(!html.includes('https://'));
+  assert.ok(!html.includes('<img'));
+  assert.ok(!html.includes('#38bdf8'));
+  const claim=renderOtpEmailHtml('654321','claim');
+  assert.match(claim,/Kode klaim akun/);
 });
