@@ -681,7 +681,7 @@ app.post('/api/auth/send-otp', async (c) => {
   }
 
   // 5. Dispatch email
-  const emailRes = await sendOtpEmail(c.env.RESEND_API_KEY, cleanEmail, code, validPurpose, c.env.ENVIRONMENT === 'development', c.env.EMAIL_FROM);
+  const emailRes = await sendOtpEmail(c.env.RESEND_API_KEY, cleanEmail, code, validPurpose, c.env.ENVIRONMENT === 'development', c.env.EMAIL_FROM, c.env.EMAIL, c.env.EMAIL_TRANSPORT === 'cloudflare' ? 'cloudflare' : 'resend');
 
   if (!emailRes.success) {
     await c.env.KV.delete(`otp:${cleanEmail}`);
