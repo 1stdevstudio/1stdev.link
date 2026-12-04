@@ -166,3 +166,25 @@ assert c.execute(q,(1,'expired','a',100)).fetchone() is None
     assert.equal(result.status, 0, result.stderr);
   });
 });
+
+test('Cloudflare native OTP sender is explicit, restricted, and does not reveal OTP', async () => {
+  const sent: any[] = [];
+  const native = { async send(m: any) { sent.push(m); return {messageId:'cf-otp-test'}; } };
+  const result = await sendOtpEmail(undefined,'yhogieisk66@gmail.com','123456','login',false,
+    '1stdev.link Security <no-reply@otp.1stdev.link>',native,'cloudflare');
+  assert.equal(result.success,true);
+  assert.equal(sent.length,1);
+  assert.deepEqual(sent[0].to,['yhogieisk66@gmail.com']);
+  assert.equal(sent[0].from.address,'no-reply@otp.1stdev.link');
+  assert.equal(result.preview,undefined);
+  assert.match(sent[0].text,/123456/);
+});
+
+test('Cloudflare native rejection does not expose a real OTP', async () => {
+  const native = {async send() {throw new Error('E_RECIPIENT_PLAN_RESTRICTED');}};
+  const result = await sendOtpEmail(undefined,'customer@example.com','999999','login',false,
+    '1stdev.link Security <no-reply@otp.1stdev.link>',native,'cloudflare');
+  assert.equal(result.success,false);
+  assert.equal(result.preview,undefined);
+  assert.doesNotMatch(JSON.stringify(result),/999999/);
+});
