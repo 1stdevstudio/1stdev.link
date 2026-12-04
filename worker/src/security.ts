@@ -223,14 +223,14 @@ export async function sendOtpEmail(
     const match = /^([^<>]+)<([^<>]+)>$/.exec(fromAddress.trim());
     const sender = match?.[2]?.trim() || fromAddress.trim();
     const displayName = match?.[1]?.trim() || '1stdev.link Security';
-    if (!/^[^\\s@<>]+@otp\\.1stdev\\.link$/.test(sender))
+    if (!/^[^\s@<>]+@otp\.1stdev\.link$/.test(sender))
       return { success: false, error: 'Sender not configured' };
     try {
       await nativeEmail.send({
         from: { address: sender, name: displayName },
         to: [toEmail],
         subject: `Your ${purpose === 'claim' ? 'Account Claim' : 'Login'} Code: ${code}`,
-        text: `Your 1stdev.link ${purpose === 'claim' ? 'account claim' : 'login'} code is: ${code}\\nValid for 10 minutes. Never share this code.`
+        text: `Your 1stdev.link ${purpose === 'claim' ? 'account claim' : 'login'} code is: ${code}\nValid for 10 minutes. Never share this code.`
       });
       return { success: true };
     } catch {
