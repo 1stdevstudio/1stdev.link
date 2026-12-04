@@ -212,8 +212,34 @@ export async function sendOtpEmail(
   code: string,
   purpose: string,
   allowPreview = false,
-  fromAddress = '1stdev.link Security <no-reply@otp.1stdev.link>'
+  fromAddress = '1stdev.link Security <no-reply@otp.1stdev.link>',
+  nativeEmail?: {send(message:{from:{address:string;name:string};to:string[];subject:string;text:string}):Promise<unknown>},
+  transport: 'resend'|'cloudflare' = 'resend'
 ): Promise<{ success: boolean; preview?: string; error?: string }> {
+  // Fail closed if the account is not yet entitled to send to all recipients.
+  if (transport === 'cloudflare') {
+    if (typeof nativeEmail?.send !== 'function')
+      return { success: false, error: 'Email delivery unavailable' };
+    const match = /^([^<>]+)<([^<>]+)>$/.exec(fromAddress.trim());
+    const sender = match?.[2]?.trim() || fromAddress.trim();
+    const displayName = match?.[1]?.trim() || '1stdev.link Security';
+    if (!/^[^\\s@<>]+@otp\\.1stdev\\.link$/.test(sender))
+      return { success: false, error: 'Sender not configured' };
+    try {
+      await nativeEmail.send({
+        from: { address: sender, name: displayName },
+        to: [toEmail],
+        subject: `Your ${purpose === 'claim' ? 'Account Claim' : 'Login'} Code: ${code}`,
+        text: `Your 1stdev.link ${purpose === 'claim' ? 'account claim' : 'login'} code is: ${code}\\nValid for 10 minutes. Never share this code.`
+      });
+      return { success: true };
+    } catch {
+      console.warn('Cloudflare native OTP delivery failed');
+      return { success: false, error: 'Email delivery failed' };
+    }
+  }
+  if (transport !== 'resend')
+    return { success: false, error: 'Email delivery unavailable' };
   if (apiKey) {
     const send = async () => {
       return fetch('https://api.resend.com/emails', {
