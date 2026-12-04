@@ -19,6 +19,8 @@ ENVIRONMENT = "production"
 BASE_URL = "https://1stdev.link"
 DOMAIN_REDIRECT = "on"
 EMAIL_FROM = "1stdev.link Security <no-reply@otp.1stdev.link>"
+# Resend remains active for customer OTPs until Cloudflare enables arbitrary recipients.
+EMAIL_TRANSPORT = "resend"
 
 # D1 Database Binding
 [[d1_databases]]
@@ -34,3 +36,8 @@ id = "3592113e2791453081cb2d9b32a85ffa"
 [[r2_buckets]]
 binding = "MEDIA"
 bucket_name = "edgelink-media"
+
+# Native binding is prepared for verified-recipient testing only.
+[[send_email]]
+name = "EMAIL"
+destination_address = "yhogieisk66@gmail.com"
