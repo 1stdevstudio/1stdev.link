@@ -53,7 +53,8 @@ export function installAdminRoutes(app: App, authenticateUser: AuthUser) {
     await c.env.KV.put(key, JSON.stringify({ code, challenge_id: challengeId, created_at: now }), { expirationTtl: OTP_TTL });
     const sent = await sendOtpEmail(
       c.env.RESEND_API_KEY, user.email, code, 'login',
-      c.env.ENVIRONMENT === 'development', c.env.EMAIL_FROM
+      c.env.ENVIRONMENT === 'development', c.env.EMAIL_FROM,
+      c.env.EMAIL, c.env.EMAIL_TRANSPORT === 'cloudflare' ? 'cloudflare' : 'resend'
     );
     if (!sent.success) {
       await c.env.KV.delete(key);
