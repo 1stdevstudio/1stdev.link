@@ -96,11 +96,11 @@
 .ll-features-band { background: #f7f9f4; }
 .ll-features { padding-block: 64px 70px; }
 .ll-features .ll-section-intro { max-width: 690px; }
-.ll-features-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 38px 72px; margin-top: 42px; }
-.ll-features-grid article { min-width: 0; padding: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
-.ll-features-grid article > svg { color: var(--ll-green); margin-bottom: 16px; }
-.link-landing .ll-features-grid h3 { margin: 0 0 10px; font-size: 19px; font-weight: 650; line-height: 1.4; letter-spacing: -.025em; }
-.link-landing .ll-features-grid p { max-width: 500px; color: var(--ll-muted); font-size: 14px; line-height: 1.85; }
+.link-landing .ll-features-grid.start-seo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 38px 72px; margin-top: 42px; }
+.link-landing .ll-features-grid.start-seo-grid article { min-width: 0; padding: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+.link-landing .ll-features-grid.start-seo-grid article > svg { color: var(--ll-green); margin-bottom: 16px; }
+.link-landing .ll-features-grid.start-seo-grid h3 { margin: 0 0 10px; font-size: 19px; font-weight: 650; line-height: 1.4; letter-spacing: -.025em; }
+.link-landing .ll-features-grid.start-seo-grid p { max-width: 500px; color: var(--ll-muted); font-size: 14px; line-height: 1.85; }
 
 .ll-faq { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; gap: 80px; padding-block: 78px; }
 .ll-text-action { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 18px; padding: 6px 0; color: var(--ll-green); font-size: 14px; font-weight: 650; }
@@ -147,7 +147,7 @@
   .ll-audience-choice { min-height: 212px; }
   .ll-how { gap: 35px; padding-block: 58px; }
   .ll-features { padding-block: 50px 56px; }
-  .ll-features-grid { gap: 32px 36px; }
+  .link-landing .ll-features-grid.start-seo-grid { gap: 32px 36px; }
   .ll-faq { gap: 34px; padding-block: 58px; }
 }
 @media (max-width: 640px) {
@@ -180,9 +180,9 @@
   .ll-how, .ll-faq { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: 44px; }
   .ll-steps { gap: 24px; margin-top: 0; }
   .ll-features { padding-block: 42px 46px; }
-  .ll-features-grid { grid-template-columns: minmax(0, 1fr); gap: 29px; margin-top: 30px; }
-  .ll-features-grid article > svg { margin-bottom: 12px; }
-  .link-landing .ll-features-grid h3 { font-size: 18px; }
+  .link-landing .ll-features-grid.start-seo-grid { grid-template-columns: minmax(0, 1fr); gap: 29px; margin-top: 30px; }
+  .link-landing .ll-features-grid.start-seo-grid article > svg { margin-bottom: 12px; }
+  .link-landing .ll-features-grid.start-seo-grid h3 { font-size: 18px; }
   .ll-faq { gap: 22px; }
   .ll-faq-list summary { font-size: 14px; gap: 15px; }
   .link-landing .ll-faq-list details > p { padding-right: 0; font-size: 13px; }

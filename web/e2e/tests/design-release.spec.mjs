@@ -10,8 +10,8 @@ const links = ['Alpha', 'Beta', 'Gamma'].map((title, index) => ({
   is_bio_entry: 1, is_active: 1, sort_order: index, clicks: 0,
 }));
 
-async function openSeededWorkspace(page, hash = '#content', storedTab = 'profile') {
-  await page.addInitScript(({ profile, links, storedTab }) => {
+async function openSeededWorkspace(page, hash = '#content', storedTab = 'profile', storedBuilderTab = 'content') {
+  await page.addInitScript(({ profile, links, storedTab, storedBuilderTab }) => {
     // Seed once per isolated context; reloads must read the user's persisted edits.
     if (localStorage.getItem('edgelink_design_release_seeded')) return;
     localStorage.setItem('edgelink_design_release_seeded', '1');
@@ -24,8 +24,8 @@ async function openSeededWorkspace(page, hash = '#content', storedTab = 'profile
     localStorage.setItem(`edgelink:${session.id}:profile`, JSON.stringify(profile));
     localStorage.setItem(`edgelink:${session.id}:links`, JSON.stringify(links));
     localStorage.setItem('edgelink_tab', storedTab);
-    localStorage.setItem('edgelink_profile_tab', 'content');
-  }, { profile, links, storedTab });
+    localStorage.setItem('edgelink_profile_tab', storedBuilderTab);
+  }, { profile, links, storedTab, storedBuilderTab });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/?lang=id' + hash);
   await expect(page.locator('.panel3-builder')).toBeVisible();
@@ -209,5 +209,35 @@ test('builder tabs support arrow keys without focusing the hidden desktop previe
   await page.keyboard.press('ArrowRight');
   await expect(content).toBeFocused();
   await expect(content).toHaveAttribute('aria-selected', 'true');
+  await expect(page).toHaveURL(/#content$/);
+});
+
+test('cached mobile preview restores a usable desktop editor and remains available on mobile', async ({ page }) => {
+  await openSeededWorkspace(page, '', 'profile', 'preview');
+  const content = page.getByRole('tab', { name: /^Isi/ });
+  const preview = page.locator('#tab-preview');
+  await expect(page.locator('#panel-content')).toBeVisible();
+  await expect(content).toHaveAttribute('aria-selected', 'true');
+  await expect(content).toHaveAttribute('tabindex', '0');
+  await expect(preview).toBeHidden();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('edgelink_profile_tab'))).toBe('content');
+
+  // A deep link arriving after mount must also normalize the hidden desktop tab.
+  await page.evaluate(() => { window.location.hash = 'preview'; });
+  await expect(page).toHaveURL(/#content$/);
+  await expect(page.locator('#panel-content')).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(preview).toBeVisible();
+  await preview.click();
+  await expect(page.locator('#panel-preview')).toBeVisible();
+  await expect(preview).toHaveAttribute('aria-selected', 'true');
+  await expect(page).toHaveURL(/#preview$/);
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.locator('#panel-content')).toBeVisible();
+  await expect(content).toHaveAttribute('aria-selected', 'true');
+  await expect(content).toHaveAttribute('tabindex', '0');
+  await expect(preview).toBeHidden();
   await expect(page).toHaveURL(/#content$/);
 });

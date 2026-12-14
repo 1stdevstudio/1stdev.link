@@ -66,6 +66,17 @@ interface ProfileScreenProps {
 
 type BuilderTab = 'content' | 'design' | 'preview';
 
+const isBuilderTab = (value: string): value is BuilderTab =>
+  value === 'content' || value === 'design' || value === 'preview';
+
+const readBuilderTab = (isDesktop: boolean): BuilderTab => {
+  const hash = window.location.hash.slice(1);
+  const requested = isBuilderTab(hash) ? hash : localStorage.getItem('edgelink_profile_tab');
+  if (requested === 'design') return 'design';
+  if (requested === 'preview' && !isDesktop) return 'preview';
+  return 'content';
+};
+
 const THEMES: { id: string; name: [string, string] }[] = [
   { id: 'studio-forest', name: ['Hutan Studio', 'Studio Forest'] },
   { id: 'studio-paper', name: ['Kertas Studio', 'Studio Paper'] },
@@ -136,13 +147,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const confirm = useConfirm();
   const L = (pair: [string, string]) => (lang === 'en' ? pair[1] : pair[0]);
 
-  const [tab, setTab] = useState<BuilderTab>(() => {
-    const hash = window.location.hash.replace('#', '');
-    if (hash === 'content' || hash === 'design' || hash === 'preview') {
-      return hash as BuilderTab;
-    }
-    return (localStorage.getItem('edgelink_profile_tab') as BuilderTab) || 'content';
-  });
+  const [tab, setTab] = useState<BuilderTab>(() =>
+    readBuilderTab(window.matchMedia('(min-width: 1024px)').matches)
+  );
 
   const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
 
@@ -153,14 +160,24 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   };
 
   useEffect(() => {
-    const onHash = () => {
-      const h = window.location.hash.replace('#', '');
-      if (h === 'content' || h === 'design' || h === 'preview') {
-        setTab(h as BuilderTab);
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const sync = () => {
+      const next = readBuilderTab(mq.matches);
+      setTab(next);
+      localStorage.setItem('edgelink_profile_tab', next);
+      const hash = window.location.hash.slice(1);
+      // Desktop already has a persistent preview; keep its editor panel reachable.
+      if (isBuilderTab(hash) && hash !== next) {
+        window.history.replaceState(window.history.state, '', `#${next}`);
       }
     };
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    sync();
+    window.addEventListener('hashchange', sync);
+    mq.addEventListener('change', sync);
+    return () => {
+      window.removeEventListener('hashchange', sync);
+      mq.removeEventListener('change', sync);
+    };
   }, []);
 
   // Tutup menu aksi saat klik di luar
@@ -289,21 +306,6 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       : [...activeBgFx, fxName];
     onUpdateStyle?.({ bgfx: next });
   };
-
-  // Tab Pratinjau hanya di mobile; kembali ke Isi bila layar melebar
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1024px)');
-    const sync = () => {
-      if (mq.matches && window.location.hash === '#preview') {
-        setTab('content');
-        localStorage.setItem('edgelink_profile_tab', 'content');
-        window.history.replaceState(window.history.state, '', '#content');
-      }
-    };
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
 
   const handleCopyLink = async () => {
     try {
