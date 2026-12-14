@@ -5,6 +5,7 @@ const menu = [
   ['profile', 'Halaman', '#content'],
   ['links', 'Link', '#links'],
   ['stats', 'Statistik', '#stats'],
+  ['account', 'Akun', '#account'],
 ];
 
 async function openWorkspace(page) {
@@ -16,51 +17,35 @@ async function openWorkspace(page) {
     localStorage.setItem('edgelink_mock_links', '[]');
   });
   await page.goto('/?lang=id');
-  await page.getByRole('button', { name: /Pendekkan link saja/ }).click();
-  await page.getByRole('button', { name: /Mulai sekarang/ }).click();
+  await page.locator('.ll-hero-actions').getByRole('button', { name: 'Pendekkan link', exact: true }).click();
   await expect(page.locator('.panel3')).toBeVisible();
 }
 
-test.describe('Studio sidebar redesign', () => {
+test.describe('Studio sidebar and account navigation', () => {
   for (const [width, height] of [[1024, 768], [1280, 800], [1440, 900], [1920, 1080]]) {
-    test('visual, four destinations and unified profile/settings shortcut at ' + width + '×' + height, async ({ page }, testInfo) => {
+    test('all five destinations, sharing and account remain usable at ' + width + '×' + height, async ({ page }, testInfo) => {
       await page.setViewportSize({ width, height });
       await openWorkspace(page);
       const sidebar = page.locator('.sidebar4');
       await expect(sidebar).toBeVisible();
-      await expect(sidebar.locator('.sidebar4-brand')).toBeVisible();
-      await expect(sidebar.locator('.sidebar4-brand')).toContainText('Semua dalam satu tempat.');
-      await expect(sidebar.locator('.sidebar4-nav-heading')).toContainText('MENU UTAMA');
-      await expect(sidebar.locator('.sidebar4-nav-links > button[data-nav-id]')).toHaveCount(4);
-      const shortcuts = sidebar.locator('.sidebar4-shortcuts-list');
-      await expect(shortcuts).toBeVisible();
-      await expect(shortcuts.locator(':scope > button')).toHaveCount(2);
-      await expect(sidebar.locator('.sidebar4-share')).toBeVisible();
-      await expect(sidebar.locator('.sidebar4-settings.sidebar4-account-entry')).toBeVisible();
+      await expect(sidebar.locator('.studio-sidebar-intro')).toContainText('Satu tempat untuk semua yang kamu bagikan.');
+      await expect(sidebar.locator('.sidebar4-nav-links > button[data-nav-id]')).toHaveCount(5);
       await expect(sidebar.locator('button[data-nav-id="account"]')).toHaveCount(1);
-      const groupedPanel = await shortcuts.evaluate(el => ({
-        radius: getComputedStyle(el).borderRadius,
-        border: getComputedStyle(el).borderTopStyle,
-        rows: [...el.children].map(row => ({
-          tag: row.tagName,
-          isButton: row.tagName === 'BUTTON',
-          pointerEvents: getComputedStyle(row).pointerEvents,
-          cursor: getComputedStyle(row).cursor,
-        })),
-      }));
-      expect(groupedPanel.border).toBe('solid');
-      expect(groupedPanel.rows.every(row => row.isButton && row.pointerEvents !== 'none' && row.cursor === 'pointer')).toBe(true);
+      await expect(sidebar.getByRole('button', { name: 'Bagikan halaman', exact: true })).toBeVisible();
+      await expect(sidebar.locator('.studio-account-summary')).toContainText('Akun tamu');
+      await expect.poll(() => sidebar.locator('.studio-account-summary strong').textContent()).toBe('Yogi Iskandar');
 
-      const colors = await sidebar.evaluate((el) => ({
-        background: getComputedStyle(el).backgroundColor,
-        brand: getComputedStyle(el.querySelector('.sidebar4-brand')).backgroundImage,
+      const geometry = await sidebar.evaluate(el => ({
         width: el.getBoundingClientRect().width,
         scrollable: el.scrollHeight >= el.clientHeight,
+        navigation: [...el.querySelectorAll('button[data-nav-id]')].map(button => ({
+          height: button.getBoundingClientRect().height,
+          pointerEvents: getComputedStyle(button).pointerEvents,
+        })),
       }));
-      expect(colors.background).toBe('rgb(245, 249, 245)');
-      expect(colors.brand).toContain('linear-gradient');
-      expect(colors.width).toBeGreaterThan(200);
-      expect(colors.scrollable).toBe(true);
+      expect(geometry.width).toBeGreaterThan(200);
+      expect(geometry.scrollable).toBe(true);
+      expect(geometry.navigation.every(item => item.height >= 44 && item.pointerEvents !== 'none')).toBe(true);
 
       for (const [id, label, hash] of menu) {
         const item = sidebar.locator('button[data-nav-id="' + id + '"]');
@@ -70,10 +55,6 @@ test.describe('Studio sidebar redesign', () => {
         await expect(item).toHaveAttribute('aria-current', 'page');
         await expect(sidebar.locator('.sidebar4-nav-links button[aria-current="page"]')).toHaveCount(1);
       }
-
-      await sidebar.locator('.sidebar4-settings').click();
-      await expect(page).toHaveURL(/#account$/);
-      await expect(sidebar.locator('.sidebar4-settings')).toHaveAttribute('aria-current', 'page');
       await expect(page.locator('.panel3-account')).toBeVisible();
       await sidebar.locator('button[data-nav-id="home"]').click();
       await expect(page).toHaveURL(/#home$/);
@@ -81,42 +62,36 @@ test.describe('Studio sidebar redesign', () => {
       const screenshot = await page.screenshot({ fullPage: true, animations: 'disabled' });
       await testInfo.attach('studio-sidebar-' + width + 'px', { body: screenshot, contentType: 'image/png' });
 
-      await sidebar.getByRole('button', { name: 'Bagikan halaman' }).click();
+      await sidebar.getByRole('button', { name: 'Bagikan halaman', exact: true }).click();
       await expect(page.getByRole('dialog')).toBeVisible();
       await page.keyboard.press('Escape');
       await expect(page.getByRole('dialog')).toHaveCount(0);
-
-      await sidebar.locator('.sidebar4-account-entry').click();
+      await sidebar.getByRole('button', { name: 'Akun', exact: true }).click();
       await expect(page.locator('.panel3-account')).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Pengaturan Akun & Profil' })).toBeVisible();
     });
   }
 
-  test('share and unified account/settings rows are functional with mouse and keyboard', async ({ page }) => {
+  test('share and account actions work with mouse and keyboard', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await openWorkspace(page);
     const sidebar = page.locator('.sidebar4');
-    const shortcuts = sidebar.locator('.sidebar4-shortcuts-list');
-    await expect(shortcuts.locator(':scope > button')).toHaveCount(2);
-
-    await sidebar.locator('.sidebar4-share').click({ position: { x: 26, y: 24 } });
+    await sidebar.getByRole('button', { name: 'Bagikan halaman', exact: true }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
 
-    const settings = shortcuts.locator('.sidebar4-account-entry');
-    await settings.focus();
+    const account = sidebar.getByRole('button', { name: 'Akun', exact: true });
+    await account.focus();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/#account$/);
     await expect(page.locator('.panel3-account')).toBeVisible();
-    await expect(settings).toHaveAttribute('aria-current', 'page');
-
-    // Guest can save from the consolidated account settings screen.
-    await page.locator('.panel3-account').getByRole('button', { name: 'Simpan akun' }).click();
+    await expect(account).toHaveAttribute('aria-current', 'page');
+    await page.locator('.panel3-account').getByRole('button', { name: 'Simpan akun', exact: true }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
   });
 
-  test('mobile keeps four-item dock and header settings', async ({ page }) => {
+  test('mobile keeps the same five destinations including account', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openWorkspace(page);
     await expect(page.locator('.sidebar4')).toBeHidden();
@@ -126,19 +101,23 @@ test.describe('Studio sidebar redesign', () => {
       buttons.map((button) => button.getAttribute('data-nav-id'))
     );
     expect(ids).toEqual(menu.map(([id]) => id));
-    await page.locator('.panel3-topbar .panel3-settings-shortcut').click();
+    await dock.getByRole('button', { name: 'Akun', exact: true }).click();
     await expect(page).toHaveURL(/#account$/);
     await expect(page.locator('.panel3-account')).toBeVisible();
+    await expect(dock.getByRole('button', { name: 'Akun', exact: true })).toHaveAttribute('aria-current', 'page');
   });
 
-  test('sidebar is still reachable at 1024px with a short viewport', async ({ page }) => {
+  test('sidebar actions remain reachable in a short 1024px viewport', async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 600 });
     await openWorkspace(page);
     const sidebar = page.locator('.sidebar4');
     await expect(sidebar).toBeVisible();
-    await sidebar.locator('.sidebar4-account-entry').click();
+    await sidebar.getByRole('button', { name: 'Bagikan halaman', exact: true }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await sidebar.getByRole('button', { name: 'Akun', exact: true }).click();
     await expect(page.locator('.panel3-account')).toBeVisible();
-    await page.locator('.panel3-account').getByRole('button', { name: 'Simpan akun' }).click();
+    await page.locator('.panel3-account').getByRole('button', { name: 'Simpan akun', exact: true }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
   });
 });

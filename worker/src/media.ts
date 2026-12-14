@@ -48,29 +48,28 @@ export function mediaKeyFromUrl(url: string | null | undefined): string | null {
   if (!url || typeof url !== 'string') return null;
   const trimmed = url.trim();
   try {
-    let key: string;
-    if (trimmed.startsWith('/m/')) {
-      key = trimmed.slice(3);
-    } else if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
-      const parsed = new URL(trimmed);
-      const host = parsed.hostname.toLowerCase();
-      // Conservative domain filter: only allow internal/local hosts for media parsing
-      const isTrustedHost =
-        host === 'localhost' ||
-        host === '127.0.0.1' ||
-        host === '1stdev.link' ||
-        host.endsWith('.1stdev.link') ||
-        host === 'edgelink.id' ||
-        host.endsWith('.edgelink.id') ||
-        host.endsWith('.workers.dev') ||
-        host.endsWith('.pages.dev');
-      if (!isTrustedHost) return null;
-      const pathname = decodeURIComponent(parsed.pathname);
-      if (!pathname.startsWith('/m/')) return null;
-      key = pathname.slice(3);
-    } else {
-      return null;
-    }
+    // Relative and absolute URLs identify the same R2 object. Query strings and
+    // fragments are not part of the public /m route's storage key.
+    const parsed = trimmed.startsWith('/m/')
+      ? new URL(trimmed, 'https://1stdev.link')
+      : new URL(trimmed);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    const host = parsed.hostname.toLowerCase();
+    const isTrustedHost =
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === '1stdev.link' ||
+      host.endsWith('.1stdev.link') ||
+      // The legacy domain still serves stored media URLs after the domain move.
+      host === 'link.1stnear.com' ||
+      host === 'edgelink.id' ||
+      host.endsWith('.edgelink.id') ||
+      host.endsWith('.workers.dev') ||
+      host.endsWith('.pages.dev');
+    if (!isTrustedHost) return null;
+    const pathname = decodeURIComponent(parsed.pathname);
+    if (!pathname.startsWith('/m/')) return null;
+    const key = pathname.slice(3);
     return isValidMediaKey(key) ? key : null;
   } catch {
     return null;

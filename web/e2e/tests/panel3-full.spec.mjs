@@ -12,19 +12,14 @@ async function openGuestPanel(page) {
     localStorage.setItem('edgelink_mock_links', '[]');
   });
   await page.goto('/?lang=id');
-  await page.getByRole('button', { name: /Pendekkan link saja/ }).click();
-  await page.getByRole('button', { name: /Mulai sekarang/ }).click();
+  await page.locator('.ll-hero-actions').getByRole('button', { name: 'Pendekkan link', exact: true }).click();
   await expect(page.locator('.panel3')).toBeVisible();
 }
 
 async function goToScreen(page, key, width) {
   const nav = width >= 1024 ? page.locator('.panel3-sidebar') : page.locator('.panel3-dock');
-  const labels = { home: 'Beranda', profile: 'Halaman', links: 'Link', stats: 'Statistik', account: 'Pengaturan' };
-  if (key === 'account') {
-    await (width >= 1024 ? page.locator('.sidebar4-settings') : page.locator('.panel3-topbar .panel3-settings-shortcut')).click();
-  } else {
-    await nav.getByRole('button', { name: labels[key], exact: true }).click();
-  }
+  const labels = { home: 'Beranda', profile: 'Halaman', links: 'Link', stats: 'Statistik', account: 'Akun' };
+  await nav.getByRole('button', { name: labels[key], exact: true }).click();
   const fragment = { home: '#home', profile: '#content', links: '#links', stats: '#stats', account: '#account' }[key];
   await expect(page).toHaveURL(new RegExp(fragment + '$'));
   await expect(page.locator('.workspace-page-title').first()).toBeVisible();
@@ -32,7 +27,7 @@ async function goToScreen(page, key, width) {
 
 test.describe('Workspace 3.0 complete responsive panel', () => {
   for (const width of widths) {
-    test('four destinations plus settings shortcut fit viewport ' + width + 'px', async ({ page }, testInfo) => {
+    test('all five destinations fit viewport ' + width + 'px', async ({ page }, testInfo) => {
       await page.setViewportSize({ width, height: width <= 390 ? 844 : 900 });
       await openGuestPanel(page);
       await expect(page.locator('.panel3-appbar')).toBeVisible();
@@ -99,7 +94,7 @@ test.describe('Workspace 3.0 complete responsive panel', () => {
     await expect(page.locator('.panel3-dock')).toBeVisible();
     await goToScreen(page, 'account', 390);
     await expect(page.locator('.panel3-account')).toBeVisible();
-    await expect(page.locator('.panel3-topbar .panel3-settings-shortcut')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('.panel3-dock button[data-nav-id="account"]')).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('.panel3-topbar').getByRole('button', { name: 'Buat', exact: true })).toBeVisible();
   });
 });

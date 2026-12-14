@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Upload, Trash2, Link2 } from 'lucide-react';
 import { Sheet } from '../Sheet';
 import { BioProfile } from '../../types';
@@ -36,6 +36,8 @@ export const EditProfileSheet: React.FC<EditProfileSheetProps> = ({
   const [uploading, setUploading] = useState(false);
   const [cropFile, setCropFile] = useState<File | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const operation = useRef(0);
+  useEffect(() => () => { operation.current++; }, []);
 
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -50,14 +52,17 @@ export const EditProfileSheet: React.FC<EditProfileSheetProps> = ({
   };
 
   const handleCropComplete = async (croppedBlob: Blob) => {
+    const revision = operation.current;
     setCropFile(null);
     setUploading(true);
     setError(null);
     try {
       const url = await api.uploadMedia(croppedBlob, 'avatar');
+      if (revision !== operation.current) return;
       setAvatarUrl(url);
       setShowAvatarInput(false);
     } catch (err: any) {
+      if (revision !== operation.current) return;
       const msg = err?.message;
       setError(
         msg === 'unsupported' || msg === 'too_large' || !msg
@@ -65,7 +70,7 @@ export const EditProfileSheet: React.FC<EditProfileSheetProps> = ({
           : msg
       );
     } finally {
-      setUploading(false);
+      if (revision === operation.current) setUploading(false);
     }
   };
 
@@ -75,6 +80,7 @@ export const EditProfileSheet: React.FC<EditProfileSheetProps> = ({
 
     setLoading(true);
     setError(null);
+    const revision = operation.current;
     try {
       await onUpdateProfile({
         display_name: displayName.trim(),
@@ -83,11 +89,11 @@ export const EditProfileSheet: React.FC<EditProfileSheetProps> = ({
         // null = hapus foto; server lalu membersihkan file lama di penyimpanan.
         avatar_url: (avatarUrl.trim() || null) as string | undefined,
       });
-      onClose();
+      if (revision === operation.current) onClose();
     } catch (err: any) {
-      setError(err.message || tx('Gagal menyimpan profil', 'Could not save profile'));
+      if (revision === operation.current) setError(err.message || tx('Gagal menyimpan profil', 'Could not save profile'));
     } finally {
-      setLoading(false);
+      if (revision === operation.current) setLoading(false);
     }
   };
 
@@ -200,7 +206,7 @@ export const EditProfileSheet: React.FC<EditProfileSheetProps> = ({
               }
             />
           </div>
-          <div className="hint text-[var(--ok)]">{tx('Tersedia', 'Available')}</div>
+          <div className="hint">{tx('Ketersediaan alamat diperiksa saat disimpan.', 'Address availability is checked when you save.')}</div>
         </div>
 
         <div className="field">

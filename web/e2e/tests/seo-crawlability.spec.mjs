@@ -17,7 +17,8 @@ test('homepage remains readable without JavaScript', async ({ browser }) => {
   try {
     const page = await context.newPage();
     await page.goto('/');
-    await expect(page.locator('#root h1')).toContainText('Satu link untuk semua');
+    await expect(page.locator('#root h1')).toContainText('Karya, toko, dan ceritamu.');
+    await expect(page.locator('#root h1')).toContainText('Dalam satu link.');
     await expect(page.locator('#root')).toContainText('Link bio dan link pendek gratis untuk kreator dan UMKM');
     await expect(page.locator('#root a[href="/docs"]')).toHaveCount(1);
   } finally {

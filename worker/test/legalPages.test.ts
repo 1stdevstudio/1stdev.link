@@ -11,11 +11,33 @@ test('Legal pages serve canonical crawlable content and do not run client script
     assert.equal(response.status, 200);
     assert.match(response.headers.get('content-type') || '', /text\/html/);
     const html = await response.text();
-    assert.ok(html.includes('<link rel="canonical" href="https://1stdev.link/' + kind + '">'));
+    assert.ok(html.includes('<link rel="canonical" href="https://1stdev.link/' + kind + '?lang=id">'));
     assert.ok(html.includes('application/ld+json'));
     assert.ok(html.includes('2026-11-09'));
     assert.ok(html.includes('support@1stdev.link'));
     assert.ok(!html.includes('<script src='));
+  }
+});
+
+test('Legal language links override browser preferences and preserve the selected language', async () => {
+  for (const kind of ['privacy', 'terms']) {
+    const headers = { 'accept-language': 'en-US,en;q=0.9' };
+    const english = await (await app.fetch(new Request(`https://1stdev.link/${kind}`, { headers }), env)).text();
+    assert.match(english, /<html lang="en">/);
+    const switchUrl = english.match(/class="lang" href="([^"]+)"/)?.[1];
+    assert.equal(switchUrl, `https://1stdev.link/${kind}?lang=id`);
+
+    const indonesian = await (await app.fetch(new Request(switchUrl!, { headers }), env)).text();
+    assert.match(indonesian, /<html lang="id">/);
+    assert.ok(indonesian.includes(`<link rel="canonical" href="https://1stdev.link/${kind}?lang=id">`));
+    assert.ok(indonesian.includes(`hreflang="id" href="https://1stdev.link/${kind}?lang=id"`));
+    assert.ok(indonesian.includes('href="/privacy?lang=id"'));
+    assert.ok(indonesian.includes('href="/terms?lang=id"'));
+
+    const returnUrl = indonesian.match(/class="lang" href="([^"]+)"/)?.[1];
+    assert.equal(returnUrl, `https://1stdev.link/${kind}?lang=en`);
+    const returned = await (await app.fetch(new Request(returnUrl!, { headers: { 'accept-language': 'id-ID' } }), env)).text();
+    assert.match(returned, /<html lang="en">/);
   }
 });
 test('English legal pages have unique language-specific canonical', async () => {

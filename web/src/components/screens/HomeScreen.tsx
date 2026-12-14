@@ -43,7 +43,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onGoTo,
   onToast,
 }) => {
-  const { t, tx } = useI18n();
+  const { tx } = useI18n();
   const [copied, setCopied] = useState(false);
   const baseUrl = import.meta.env.VITE_API_URL || window.location.origin;
   const publicUrl = `${baseUrl}/@${profile.handle}`;
@@ -167,8 +167,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         badge: tx('Amankan Data', 'Protect Data'),
         title: tx('Simpan akun dengan email', 'Save your account with email'),
         desc: tx(
-          'Halaman kamu baru tersimpan di browser ini. Simpan dengan email agar tidak hilang saat ganti perangkat.',
-          'Your page is currently stored in this browser only. Connect email so you never lose it.'
+          'Akses akun tamu bergantung pada browser ini. Hubungkan email agar bisa masuk dari perangkat lain.',
+          'Guest access depends on this browser. Connect email to sign in from another device.'
         ),
         actLabel: tx('Simpan akun sekarang', 'Save account now'),
         act: onOpenSaveAccount,
@@ -208,9 +208,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
       </header>
 
-      <p className="free-strip panel3-free-strip">
-        <b>{t('heroFreeHeadline')}</b> {t('heroFreeSub')}
-      </p>
 
       {/* Grid: Hero URL Halaman + Panduan Aksi Prioritas Tunggal */}
       <div className="panel3-overview-grid grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">

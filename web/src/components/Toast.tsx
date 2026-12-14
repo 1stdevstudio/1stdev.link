@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check } from 'lucide-react';
+import { Info } from 'lucide-react';
 
 interface ToastProps {
   message: string | null;
@@ -10,7 +10,7 @@ export const Toast: React.FC<ToastProps> = ({ message }) => {
 
   return (
     <div className="toast on" role="status" aria-live="polite">
-      <Check size={18} strokeWidth={2} className="text-[var(--ok)]" />
+      <Info size={18} strokeWidth={2} aria-hidden="true" />
       <span>{message}</span>
     </div>
   );

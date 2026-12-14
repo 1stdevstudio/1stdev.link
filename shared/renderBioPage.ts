@@ -28,10 +28,12 @@ export function renderBioPage(profile: BioProfile, links: Link[], baseUrl: strin
 
   // Preset tema dari dashboard (profile.theme). Selalu gunakan preset untuk palet warna dasar.
   const preset = THEME_PRESETS[profile.theme || ''] || THEME_PRESETS['1stnear'];
+  const studioPalette = ['studio-forest', 'studio-paper', 'studio-night'].includes(profile.theme || '')
+    ? THEME_STYLES[profile.theme!] : null;
   const accent = (style.accent && /^#[0-9a-fA-F]{3,8}$/.test(style.accent)) ? style.accent : preset.accent;
   const font = style.font || 'modern';
   const btn = allowStyleValue(style.btn, ['soft', 'solid', 'glass', 'outline', 'shadow'], 'soft');
-  const radius = typeof style.radius === 'number' ? Math.max(0, Math.min(32, style.radius)) : 8;
+  const radius = typeof style.radius === 'number' ? Math.max(0, Math.min(32, style.radius)) : studioPalette ? 16 : 8;
   const gap = typeof style.gap === 'number' ? Math.max(0, Math.min(32, style.gap)) : 12;
   const enter = style.enter || 'none';
   const hover = allowStyleValue(style.hover, ['none', 'lift', 'glow', 'press'], 'none');
@@ -493,6 +495,13 @@ export function renderBioPage(profile: BioProfile, links: Link[], baseUrl: strin
       }
     }
     ${business.mode === 'business' || links.some((link) => isBusinessBlock(link.block_type)) ? BUSINESS_CSS : ''}
+    ${studioPalette ? `
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    .profile-name { letter-spacing: -.04em; }
+    .link-card { min-height: 52px; font-size: 1rem; font-weight: 600; }
+    .btn-soft { background: ${bgImage ? 'rgba(255,255,255,.13)' : studioPalette.cardBg}; color: ${bgImage ? '#f8fafc' : studioPalette.cardText}; }
+    .link-card:focus-visible, .social-link:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    ` : ''}
   </style>
 </head>
 <body class="${business.mode === 'business' ? `business-page business-${business.skin}` : ''}">

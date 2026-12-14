@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Scissors, Share2, Plus, LayoutList, Save, CheckCircle2, AlertCircle, LoaderCircle, ChevronRight, Settings2, ShieldCheck } from 'lucide-react';
+import { Scissors, Eye, Plus, LayoutList, Save, CheckCircle2, AlertCircle, LoaderCircle, ShieldCheck } from 'lucide-react';
 import { WORKSPACE_NAV } from './navigation/workspaceNav';
 import { WorkspaceNavButton } from './navigation/WorkspaceNavButton';
 import { StudioSidebar } from './navigation/StudioSidebar';
@@ -14,6 +14,7 @@ interface AppShellProps {
   currentTab: TabType;
   onTabChange: (tab: TabType) => void;
   session: AuthSession;
+  publicUrl: string;
   isAdmin?: boolean;
   onOpenShare: () => void;
   onOpenSaveAccount: () => void;
@@ -101,6 +102,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   currentTab,
   onTabChange,
   session,
+  publicUrl,
   isAdmin = false,
   onOpenShare,
   onOpenSaveAccount,
@@ -121,7 +123,13 @@ export const AppShell: React.FC<AppShellProps> = ({
   };
 
   return (
-    <div className="panel3 min-h-screen bg-[var(--bg)] text-[var(--tx)]">
+    <div className="panel3 studio-refresh min-h-screen bg-[var(--bg)] text-[var(--tx)]">
+      <a className="studio-skip" href="#workspace-main" onClick={(event) => {
+        event.preventDefault();
+        const main = document.getElementById('workspace-main');
+        main?.focus({ preventScroll: true });
+        main?.scrollIntoView({ block: 'start' });
+      }}>{tx('Langsung ke isi', 'Skip to content')}</a>
       <header className="appbar panel3-appbar">
         <div className="appbar-in panel3-topbar">
           <button
@@ -134,8 +142,8 @@ export const AppShell: React.FC<AppShellProps> = ({
           </button>
 
           <div className="workspace-current panel3-page-crumb" aria-live="polite">
-            <span className="panel3-crumb-overline">{tx('WORKSPACE', 'WORKSPACE')} <ChevronRight size={12} aria-hidden="true" /> {tx('PANEL KONTROL', 'CONTROL PANEL')}</span>
-            <strong>{currentTab === 'account' ? tx('Pengaturan', 'Settings') : currentTab === 'admin' ? tx('Admin', 'Admin') : activeNav ? tx(activeNav.labelId, activeNav.labelEn) : tx('Beranda', 'Home')}</strong>
+            <span className="panel3-crumb-overline">Studio</span>
+            <strong>{currentTab === 'admin' ? tx('Admin', 'Admin') : activeNav ? tx(activeNav.labelId, activeNav.labelEn) : tx('Beranda', 'Home')}</strong>
           </div>
 
           <div className="panel3-top-actions flex items-center gap-2 shrink-0">
@@ -190,27 +198,11 @@ export const AppShell: React.FC<AppShellProps> = ({
               </button>
             )}
 
-            {/* Settings stays outside the four primary destinations on small screens. */}
-            <button
-              type="button"
-              className="iconbtn panel3-settings-shortcut"
-              data-nav-id="account"
-              aria-label={tx('Pengaturan', 'Settings')}
-              aria-current={currentTab === 'account' ? 'page' : undefined}
-              onClick={() => navigate('account')}
-            >
-              <Settings2 size={18} strokeWidth={1.75} />
-            </button>
-
-            {/* Bagikan halaman */}
-            <button
-              type="button"
-              className="iconbtn"
-              onClick={onOpenShare}
-              aria-label={tx('Bagikan halaman', 'Share page')}
-            >
-              <Share2 size={18} strokeWidth={1.75} />
-            </button>
+            <a className="btn btn-g btn-sm studio-top-public" href={publicUrl}
+              target="_blank" rel="noopener noreferrer" aria-label={tx('Lihat halaman publik', 'View public page')}>
+              <Eye size={18} strokeWidth={1.75} aria-hidden="true" />
+              <span>{tx('Lihat halaman', 'View page')}</span>
+            </a>
 
           </div>
         </div>
@@ -225,11 +217,11 @@ export const AppShell: React.FC<AppShellProps> = ({
           onOpenShare={onOpenShare}
         />
         <div className={`shell-body ${showPreview ? 'with-preview' : ''}`}>
-          <main className="main-area min-w-0">{children}</main>
+          <main id="workspace-main" tabIndex={-1} className="main-area min-w-0">{children}</main>
           {showPreview && (
             <aside className="preview-col panel3-preview" aria-label={tx('Pratinjau halaman publik', 'Public page preview')}>
               <div className="panel3-preview-heading">
-                <span className="panel3-preview-live"><i aria-hidden="true" /> {tx('PRATINJAU LANGSUNG', 'LIVE PREVIEW')}</span>
+                <span className="panel3-preview-live">{tx('Pratinjau langsung', 'Live preview')}</span>
                 <span className="panel3-preview-device">{tx('Tampilan seluler', 'Mobile view')}</span>
               </div>
               {previewColumn}
@@ -238,7 +230,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         </div>
       </div>
 
-      {/* The same four primary destinations on desktop and mobile. Settings is a shortcut. */}
+      {/* All five destinations share the same order on desktop and mobile. */}
       <nav className="dock panel3-dock" aria-label={tx('Navigasi utama', 'Main navigation')}>
         {WORKSPACE_NAV.map((item) => (
           <WorkspaceNavButton

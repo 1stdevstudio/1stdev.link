@@ -13,10 +13,12 @@ import './styles/sidebar-studio.css';
 import './styles/qr-studio.css';
 import './styles/legal-redesign.css';
 import './styles/profile-settings-v3.css';
+import './styles/studio-refresh.css';
 import { ConfirmProvider } from './components/ConfirmDialog';
 
 /**
- * Domain utama: 1stdev.link. Pengunjung domain lama (link.1stnear.com, *.pages.dev) dipindahkan ke sana.
+ * Domain utama: 1stdev.link. Domain lama dan origin Pages produksi dipindahkan ke sana.
+ * Preview branch tetap berada di URL preview agar dapat diperiksa sebelum rilis.
  * Token tersimpan per domain, jadi yang sudah masuk dibawa lewat kode handoff sekali pakai.
  * Kalau handoff gagal, aplikasi tetap jalan di domain lama supaya tidak ada yang terkunci.
  */
@@ -25,7 +27,7 @@ const PRIMARY_ORIGIN = import.meta.env.VITE_API_URL || '';
 const isLegacyHost = (() => {
   if (!PRIMARY_ORIGIN || import.meta.env.VITE_USE_MOCK === 'true') return false;
   const host = window.location.hostname;
-  return host !== new URL(PRIMARY_ORIGIN).hostname && (host.endsWith('.pages.dev') || host === 'link.1stnear.com');
+  return host !== new URL(PRIMARY_ORIGIN).hostname && (host === 'edgelink-afl.pages.dev' || host === 'link.1stnear.com');
 })();
 
 function render() {

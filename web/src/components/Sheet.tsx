@@ -22,6 +22,8 @@ export const Sheet: React.FC<SheetProps> = ({ isOpen, onClose, title, className,
       'button:not([disabled]), a[href], input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex="0"]'
     ) || []).filter((el) => el.getClientRects().length > 0);
     const onKey = (event: KeyboardEvent) => {
+      const topDialog = Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"]')).filter((el) => el.getClientRects().length > 0).at(-1);
+      if (topDialog !== sheetRef.current) return;
       if (event.key === 'Escape') onCloseRef.current();
       if (event.key !== 'Tab') return;
       const items = focusables();
@@ -35,7 +37,7 @@ export const Sheet: React.FC<SheetProps> = ({ isOpen, onClose, title, className,
     };
     const frame = requestAnimationFrame(() => {
       if (!sheetRef.current?.contains(document.activeElement)) {
-        const input = sheetRef.current?.querySelector<HTMLElement>('input:not([disabled]), textarea:not([disabled])');
+        const input = focusables().find((element) => element.matches('input, textarea'));
         (input || focusables()[0])?.focus();
       }
     });
