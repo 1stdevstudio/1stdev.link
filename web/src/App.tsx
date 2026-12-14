@@ -8,7 +8,6 @@ import { CollectionRevision, MutationQueue } from '../../shared/mutationQueue';
 import { AuthSession, BioProfile, LinkItem, BioBlockType, BioProfileStyle } from './types';
 
 // Components
-import { Welcome } from './components/Welcome';
 import { LandingPage } from './components/LandingPage';
 import { AppShell, TabType } from './components/AppShell';
 import { ProfileScreen } from './components/screens/ProfileScreen';
@@ -79,8 +78,9 @@ export const App: React.FC = () => {
   const profileWrites = useRef(new MutationQueue());
   const linkWrites = useRef(new MutationQueue());
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
-  const reorderTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const reorderFinishRef = useRef<(() => void) | null>(null);
+  const [orderStatus, setOrderStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const orderRevision = useRef(0);
+  const pendingOrder = useRef<{ id: string; sort_order: number }[] | null>(null);
   const cacheData = (kind: string, value: unknown) => {
     if (sessionRef.current) localStorage.setItem(`edgelink:${sessionRef.current.id}:${kind}`, JSON.stringify(value));
   };
@@ -95,9 +95,9 @@ export const App: React.FC = () => {
     setIsAdmin(false);
     sessionRef.current = next;
     setSession(next);
-    if (reorderTimerRef.current) clearTimeout(reorderTimerRef.current);
-    reorderFinishRef.current?.();
-    reorderFinishRef.current = null;
+    orderRevision.current++;
+    pendingOrder.current = null;
+    setOrderStatus('idle');
     const empty = { handle: 'creator', display_name: 'Edge Creator', bio: '', theme: '1stnear' };
     profileRef.current = empty;
     setProfile(empty);
@@ -170,6 +170,7 @@ export const App: React.FC = () => {
   // Change tab and persist URL hash & localStorage
   const handleTabChange = (tab: TabType) => {
     setCurrentTab(tab);
+    window.scrollTo({ top: 0, behavior: 'instant' });
     localStorage.setItem('edgelink_tab', tab);
     if (tab !== 'profile') {
       window.location.hash = tab;
@@ -335,8 +336,9 @@ export const App: React.FC = () => {
       theme,
       style: {
         ...currentStyle,
-        bg: theme === 'clean-paper' ? 'light' : 'dark',
+        bg: ['clean-paper', 'studio-forest', 'studio-paper'].includes(theme) ? 'light' : 'dark',
         accent: s.featBg,
+        ...(theme.startsWith('studio-') ? { radius: 16, gap: 12, btn: 'soft' as const } : {}),
       },
     }).catch(() => {});
   };
@@ -348,7 +350,10 @@ export const App: React.FC = () => {
   const handleUpdateStyle = (stylePatch: Partial<BioProfileStyle>) => {
     const currentStyle = profileRef.current.style || {};
     const newStyle = { ...currentStyle, ...stylePatch };
-    void handleUpdateProfile({ style: newStyle }).catch(() => {});
+    const task = handleUpdateProfile({ style: newStyle });
+    // Event handlers may ignore the return value; upload flows await the original task.
+    void task.catch(() => {});
+    return task;
   };
 
   // All collection writes invalidate reads from before or during their lifetime.
@@ -418,33 +423,35 @@ export const App: React.FC = () => {
   };
 
   const handleReorderLinks = (reordered: LinkItem[]) => {
-    if (reorderTimerRef.current) clearTimeout(reorderTimerRef.current);
-    reorderFinishRef.current?.();
-    const finish = linkRevision.current.begin();
-    reorderFinishRef.current = finish;
-    setLinkCollection(reordered);
+    const revision = ++orderRevision.current;
     const startedGeneration = generation.current;
-    reorderTimerRef.current = setTimeout(async () => {
-      reorderTimerRef.current = null;
-      try {
-        await linkWrites.current.run(async () => {
-          if (startedGeneration !== generation.current) return;
-          await api.updateLinkOrder(reordered.filter((l) => l.is_bio_entry).map((l) => ({ id: l.id, sort_order: l.sort_order ?? 0 })));
-        });
-      } catch (err) {
-        console.error('Failed to persist link order:', err);
-        finish();
-        if (startedGeneration === generation.current) { await loadUserData(); showToast(tx('Urutan gagal disimpan', 'Could not save order')); }
-      } finally {
-        finish();
-        if (reorderFinishRef.current === finish) reorderFinishRef.current = null;
+    const order = reordered.filter((link) => link.is_bio_entry).map((link) => ({ id: link.id, sort_order: link.sort_order ?? 0 }));
+    pendingOrder.current = order;
+    setLinkCollection(reordered);
+    setOrderStatus('saving');
+    // Queue immediately: a fast navigation must not cancel an unsent debounce.
+    void mutateLinks(async (isCurrent) => {
+      await api.updateLinkOrder(order);
+      if (isCurrent() && revision === orderRevision.current) {
+        pendingOrder.current = null;
+        setOrderStatus('saved');
       }
-    }, 800);
+    }).catch(() => {
+      if (startedGeneration === generation.current && revision === orderRevision.current) {
+        setOrderStatus('error');
+        showToast(tx('Urutan belum tersimpan. Coba lagi.', 'Order has not been saved. Please retry.'));
+      }
+    });
   };
 
-  useEffect(() => () => {
-    if (reorderTimerRef.current) clearTimeout(reorderTimerRef.current);
-    reorderFinishRef.current?.();
+  useEffect(() => {
+    const warnUnsaved = (event: BeforeUnloadEvent) => {
+      if (!profileDirty.current && !pendingOrder.current) return;
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warnUnsaved);
+    return () => window.removeEventListener('beforeunload', warnUnsaved);
   }, []);
 
   useEffect(() => {
@@ -479,24 +486,14 @@ export const App: React.FC = () => {
 
   // Welcome Screen (No Active Session)
   if (!session) {
-    const isLandingPreview = window.location.pathname === '/landing' || window.location.search.includes('view=landing');
     return (
       <>
-        {isLandingPreview ? (
           <LandingPage
             onStart={handleStartGuest}
             onOpenLogin={() => setActiveSheet('login')}
             onOpenLegal={openLegal}
             loading={startingGuest}
           />
-        ) : (
-          <Welcome
-            onStart={handleStartGuest}
-            onOpenLogin={() => setActiveSheet('login')}
-            onOpenLegal={openLegal}
-            loading={startingGuest}
-          />
-        )}
 
         <LoginSheet
           isOpen={activeSheet === 'login'}
@@ -523,7 +520,7 @@ export const App: React.FC = () => {
       <AppShell
         currentTab={currentTab}
         onTabChange={handleTabChange}
-        session={session}
+        session={{ ...session, display_name: profile.display_name, handle: profile.handle }}
         isAdmin={isAdmin}
         onOpenShare={() => setActiveSheet('share')}
         onOpenSaveAccount={() => setActiveSheet('save_account')}
@@ -533,8 +530,15 @@ export const App: React.FC = () => {
         }}
         onOpenAddBlock={() => setActiveSheet('add_block')}
         previewColumn={<LivePhonePreview profile={profile} links={links} />}
-        saveStatus={saveStatus}
-        onRetrySave={() => { void handleUpdateProfile(profileRef.current).catch(() => {}); }}
+        saveStatus={saveStatus === 'saving' || orderStatus === 'saving' ? 'saving' : saveStatus === 'error' || orderStatus === 'error' ? 'error' : saveStatus === 'saved' || orderStatus === 'saved' ? 'saved' : 'idle'}
+        onRetrySave={() => {
+          if (saveStatus === 'error') void handleUpdateProfile(profileRef.current).catch(() => {});
+          if (orderStatus === 'error' && pendingOrder.current) {
+            const ranks = new Map(pendingOrder.current.map((item) => [item.id, item.sort_order]));
+            handleReorderLinks(linksRef.current.map((link) => link.is_bio_entry && ranks.has(link.id) ? { ...link, sort_order: ranks.get(link.id)! } : link));
+          }
+        }}
+        publicUrl={`${qrBase}/@${profile.handle}`}
       >
         {currentTab === 'home' && (
           <HomeScreen
@@ -657,14 +661,14 @@ export const App: React.FC = () => {
         onDelete={handleDeleteLink}
       />
 
-      <EditProfileSheet
+      {activeSheet === 'edit_profile' && <EditProfileSheet
         isOpen={activeSheet === 'edit_profile'}
         onClose={() => setActiveSheet(null)}
         profile={profile}
         onUpdateProfile={handleUpdateProfile}
         isGuest={Boolean(session.is_guest)}
         onSaveAccount={() => setActiveSheet('save_account')}
-      />
+      />}
 
       <ShareSheet
         isOpen={activeSheet === 'share'}

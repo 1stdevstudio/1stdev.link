@@ -1,7 +1,7 @@
-import { Home, UserRound, Scissors, BarChart3 } from 'lucide-react';
+import { Home, UserRound, Scissors, BarChart3, Settings2 } from 'lucide-react';
 
 /**
- * One source of truth for four primary destinations; settings lives in shortcuts.
+ * One source of truth for all five primary destinations.
  * Desktop, mobile, breadcrumbs and tests use these same IDs/order/labels/icons.
  */
 export const WORKSPACE_NAV = [
@@ -9,7 +9,8 @@ export const WORKSPACE_NAV = [
   { id: 'profile', labelId: 'Halaman', labelEn: 'Page', Icon: UserRound },
   { id: 'links', labelId: 'Link', labelEn: 'Links', Icon: Scissors },
   { id: 'stats', labelId: 'Statistik', labelEn: 'Stats', Icon: BarChart3 },
+  { id: 'account', labelId: 'Akun', labelEn: 'Account', Icon: Settings2 },
 ] as const;
 
-export type TabType = (typeof WORKSPACE_NAV)[number]['id'] | 'account' | 'admin';
+export type TabType = (typeof WORKSPACE_NAV)[number]['id'] | 'admin';
 export type WorkspaceNavItem = (typeof WORKSPACE_NAV)[number];

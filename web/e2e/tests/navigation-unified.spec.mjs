@@ -5,6 +5,7 @@ const menu = [
   ['profile', 'Halaman', '#content'],
   ['links', 'Link', '#links'],
   ['stats', 'Statistik', '#stats'],
+  ['account', 'Akun', '#account'],
 ];
 
 async function startGuest(page) {
@@ -16,14 +17,13 @@ async function startGuest(page) {
     localStorage.setItem('edgelink_mock_links', '[]');
   });
   await page.goto('/?lang=id');
-  await page.getByRole('button', { name: /Pendekkan link saja/ }).click();
-  await page.getByRole('button', { name: /Mulai sekarang/ }).click();
+  await page.locator('.ll-hero-actions').getByRole('button', { name: 'Pendekkan link', exact: true }).click();
   await expect(page.locator('.panel3')).toBeVisible();
 }
 
 test.describe('one consistent navigation across every page', () => {
   for (const width of [320, 390, 768, 1024, 1440, 1920]) {
-    test('four primary destinations plus settings shortcut and create at ' + width + 'px', async ({ page }, testInfo) => {
+    test('five primary destinations and create at ' + width + 'px', async ({ page }, testInfo) => {
       await page.setViewportSize({ width, height: width < 500 ? 844 : 900 });
       await startGuest(page);
       const activeNav = width >= 1024 ? page.locator('.panel3-sidebar .workspace-nav') : page.locator('.panel3-dock');
@@ -44,15 +44,13 @@ test.describe('one consistent navigation across every page', () => {
         const current = await activeNav.locator('button[aria-current="page"]').getAttribute('data-nav-id');
         expect(current).toBe(id);
       }
-      const settings = width >= 1024
-        ? page.locator('.sidebar4-settings.sidebar4-account-entry')
-        : page.locator('.panel3-topbar .panel3-settings-shortcut');
-      await expect(settings).toBeVisible();
-      await settings.click();
-      await expect(page).toHaveURL(/#account$/);
       await expect(page.locator('.panel3-account')).toBeVisible();
-      await expect(settings).toHaveAttribute('aria-current', 'page');
-      await expect(activeNav.locator('button[aria-current="page"]')).toHaveCount(0);
+      await expect(activeNav.locator('button[data-nav-id="account"]')).toHaveAttribute('aria-current', 'page');
+      const publicPage = page.locator('.panel3-topbar').getByRole('link', { name: 'Lihat halaman publik' });
+      await expect(publicPage).toBeVisible();
+      await expect(publicPage).toHaveAttribute('href', /\/@[a-z0-9_.-]+$/i);
+      await expect(publicPage).toHaveAttribute('target', '_blank');
+      await expect(publicPage).toHaveAttribute('rel', /noopener/);
       await expect(page.locator('.panel3-topbar').getByRole('button', { name: 'Buat', exact: true })).toBeVisible();
       await page.locator('.panel3-topbar').getByRole('button', { name: 'Buat', exact: true }).click();
       await expect(page.getByRole('menu')).toBeVisible();
@@ -71,7 +69,7 @@ test.describe('one consistent navigation across every page', () => {
     });
   }
 
-  test('Welcome and /landing display identical marketing navigation', async ({ page }) => {
+  test('root and /landing display identical marketing navigation', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/?lang=id');
     const home = page.locator('.site-header');
@@ -93,7 +91,7 @@ test.describe('one consistent navigation across every page', () => {
     await expect(page.getByRole('dialog')).toBeVisible();
   });
 
-  test('mobile /landing and Welcome share the same visible header elements', async ({ page }) => {
+  test('mobile /landing and root share the same visible header elements', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 760 });
     for (const path of ['/?lang=id', '/landing?lang=id']) {
       await page.goto(path);

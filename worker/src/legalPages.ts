@@ -15,7 +15,9 @@ const brandMark = `<svg class="brand-mark" width="39" height="39" viewBox="0 0 1
 export function renderLegalPage(kind: LegalKind, lang: Lang, baseUrl: string): string {
   const base = baseUrl.replace(/\/$/, '');
   const url = base + '/' + kind;
-  const canonical = url + (lang === 'en' ? '?lang=en' : '');
+  // Both language URLs must be explicit: the bare route follows Accept-Language.
+  const languageQuery = '?lang=' + lang;
+  const canonical = url + languageQuery;
   const isPrivacy = kind === 'privacy';
   const id = lang === 'id';
   const label = id
@@ -57,13 +59,15 @@ export function renderLegalPage(kind: LegalKind, lang: Lang, baseUrl: string): s
 <title>${escapeHtml(label)} — 1stdev.link</title>
 <meta name="description" content="${escapeHtml(description)}">
 <meta name="robots" content="index,follow,max-snippet:-1">
-<meta name="theme-color" content="#f7f9f7">
+<meta name="theme-color" content="#f5f7f3">
 <link rel="canonical" href="${escapeHtml(canonical)}">
-<link rel="alternate" hreflang="id" href="${escapeHtml(url)}">
+<link rel="alternate" hreflang="id" href="${escapeHtml(url)}?lang=id">
 <link rel="alternate" hreflang="en" href="${escapeHtml(url)}?lang=en">
 <link rel="alternate" hreflang="x-default" href="${escapeHtml(url)}">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="1stdev.link">
+<meta property="og:locale" content="${id ? 'id_ID' : 'en_US'}">
+<meta property="og:locale:alternate" content="${id ? 'en_US' : 'id_ID'}">
 <meta property="og:url" content="${escapeHtml(canonical)}">
 <meta property="og:title" content="${escapeHtml(label)} — 1stdev.link">
 <meta property="og:description" content="${escapeHtml(description)}">
@@ -84,9 +88,9 @@ export function renderLegalPage(kind: LegalKind, lang: Lang, baseUrl: string): s
 <header class="site-head"><div class="shell site-head-inner">
   <a class="brand" href="/" aria-label="1stdev.link — ${id ? 'Beranda' : 'Home'}">${brandMark}<span class="brand-name">1stdev<em>.</em>link</span></a>
   <nav class="head-links" aria-label="${id ? 'Dokumen hukum' : 'Legal documents'}">
-    <a href="/privacy${id ? '' : '?lang=en'}" ${isPrivacy ? 'aria-current="page"' : ''}>${id ? 'Privasi' : 'Privacy'}</a>
-    <a href="/terms${id ? '' : '?lang=en'}" ${!isPrivacy ? 'aria-current="page"' : ''}>${id ? 'Ketentuan' : 'Terms'}</a>
-    <a class="lang" href="${escapeHtml(url)}${id ? '?lang=en' : ''}" hreflang="${id ? 'en' : 'id'}" aria-label="${id ? 'Read in English' : 'Baca dalam Bahasa Indonesia'}">${id ? 'EN' : 'ID'}</a>
+    <a href="/privacy${languageQuery}" ${isPrivacy ? 'aria-current="page"' : ''}>${id ? 'Privasi' : 'Privacy'}</a>
+    <a href="/terms${languageQuery}" ${!isPrivacy ? 'aria-current="page"' : ''}>${id ? 'Ketentuan' : 'Terms'}</a>
+    <a class="lang" href="${escapeHtml(url)}?lang=${id ? 'en' : 'id'}" hreflang="${id ? 'en' : 'id'}" aria-label="${id ? 'Read in English' : 'Baca dalam Bahasa Indonesia'}">${id ? 'EN' : 'ID'}</a>
   </nav>
 </div></header>
 <main id="content" class="shell">
@@ -124,9 +128,9 @@ export function renderLegalPage(kind: LegalKind, lang: Lang, baseUrl: string): s
   </div>
   <section class="contact-banner" aria-labelledby="contact-title">
     <div><p class="section-kicker">${id ? 'BANTUAN & HAK PENGGUNA' : 'SUPPORT & YOUR RIGHTS'}</p><h2 id="contact-title">${id ? 'Butuh bantuan terkait data atau akun?' : 'Need help with data or your account?'}</h2><p>${id ? 'Permintaan akses, koreksi, penghapusan, dan laporan keamanan dapat diajukan melalui email dukungan. Jangan sertakan OTP atau kunci API.' : 'Send access, correction, deletion, and security requests to support. Never include OTPs or API keys.'}</p></div>
-    <div class="contact-actions"><a href="mailto:${escapeHtml(LEGAL_CONTACT.support)}?subject=${encodeURIComponent('1stdev.link - ' + label)}">${id ? 'Hubungi dukungan ↗' : 'Contact support ↗'}</a><a class="secondary" href="/${other}${id ? '' : '?lang=en'}">${escapeHtml(otherLabel)} →</a></div>
+    <div class="contact-actions"><a href="mailto:${escapeHtml(LEGAL_CONTACT.support)}?subject=${encodeURIComponent('1stdev.link - ' + label)}">${id ? 'Hubungi dukungan ↗' : 'Contact support ↗'}</a><a class="secondary" href="/${other}${languageQuery}">${escapeHtml(otherLabel)} →</a></div>
   </section>
 </main>
-<footer class="site-footer"><div class="shell footer-inner"><span>© 2026 1stdev.link · ${id ? 'Dibuat oleh' : 'By'} 1stdev.space</span><div><a href="/">${id ? 'Beranda' : 'Home'}</a> · <a href="/privacy${id ? '' : '?lang=en'}">${id ? 'Privasi' : 'Privacy'}</a> · <a href="/terms${id ? '' : '?lang=en'}">${id ? 'Ketentuan' : 'Terms'}</a></div></div></footer>
+<footer class="site-footer"><div class="shell footer-inner"><span>© 2026 1stdev.link · ${id ? 'Dibuat oleh' : 'By'} 1stdev.space</span><div><a href="/">${id ? 'Beranda' : 'Home'}</a> · <a href="/privacy${languageQuery}">${id ? 'Privasi' : 'Privacy'}</a> · <a href="/terms${languageQuery}">${id ? 'Ketentuan' : 'Terms'}</a></div></div></footer>
 </body></html>`;
 }

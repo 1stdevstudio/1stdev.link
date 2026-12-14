@@ -12,8 +12,7 @@ async function enterWorkspace(page, links = []) {
     localStorage.setItem('edgelink_mock_links', JSON.stringify(items));
   }, links);
   await page.goto('/?lang=id');
-  await page.getByRole('button', { name: /Pendekkan link saja/ }).click();
-  await page.getByRole('button', { name: /Mulai sekarang/ }).click();
+  await page.locator('.ll-hero-actions').getByRole('button', { name: 'Pendekkan link', exact: true }).click();
   await expect(page.locator('.panel3')).toBeVisible();
 }
 

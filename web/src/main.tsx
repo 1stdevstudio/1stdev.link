@@ -13,6 +13,7 @@ import './styles/sidebar-studio.css';
 import './styles/qr-studio.css';
 import './styles/legal-redesign.css';
 import './styles/profile-settings-v3.css';
+import './styles/studio-refresh.css';
 import { ConfirmProvider } from './components/ConfirmDialog';
 
 /**

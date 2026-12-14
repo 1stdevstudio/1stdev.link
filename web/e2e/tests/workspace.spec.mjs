@@ -15,8 +15,7 @@ test('guest shortlink starts in links, opens and closes Add Link sheet', async (
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/?lang=id');
 
-  await page.getByRole('button', { name: /Pendekkan link saja/ }).click();
-  await page.getByRole('button', { name: /Mulai sekarang/ }).click();
+  await page.locator('.ll-hero-actions').getByRole('button', { name: 'Pendekkan link', exact: true }).click();
 
   await expect(page.locator('h1.workspace-page-title')).toHaveText('Link');
   await expect(page.locator('.link-empty-panel')).toBeVisible();
@@ -32,8 +31,7 @@ test('desktop nav uses the available workspace width', async ({ page }, testInfo
   await mockEmptyWorkspace(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/?lang=id');
-  await page.getByRole('button', { name: /Pendekkan link saja/ }).click();
-  await page.getByRole('button', { name: /Mulai sekarang/ }).click();
+  await page.locator('.ll-hero-actions').getByRole('button', { name: 'Pendekkan link', exact: true }).click();
   await expect(page.locator('.link-empty-panel')).toBeVisible();
 
   const bounds = await page.evaluate(() => {
@@ -69,8 +67,7 @@ test('mobile dock and one-column links workspace remain usable', async ({ page }
   await mockEmptyWorkspace(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/?lang=id');
-  await page.getByRole('button', { name: /Pendekkan link saja/ }).click();
-  await page.getByRole('button', { name: /Mulai sekarang/ }).click();
+  await page.locator('.ll-hero-actions').getByRole('button', { name: 'Pendekkan link', exact: true }).click();
 
   await expect(page.locator('.link-empty-panel')).toBeVisible();
   await expect(page.locator('.dock')).toBeVisible();
@@ -95,7 +92,7 @@ test('builder preview uses the shared public HTML renderer', async ({ page }) =>
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/?lang=id#content');
 
-  await expect(page.getByRole('heading', { name: 'Halaman Saya' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Buat terasa milikmu.' })).toBeVisible();
   await expect(page.locator('.studio-tabs')).toBeVisible();
 
   const frame = page.locator('iframe[title="Preview profil publik"]').first();

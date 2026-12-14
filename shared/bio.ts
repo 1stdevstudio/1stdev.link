@@ -14,6 +14,18 @@ export const THEME_STYLES: Record<
   string,
   { bg: string; text: string; subtext: string; cardBg: string; cardText: string; featBg: string; featText: string }
 > = {
+  'studio-forest': {
+    bg: '#edf2e7', text: '#17362d', subtext: '#52695e',
+    cardBg: '#ffffff', cardText: '#17362d', featBg: '#204e38', featText: '#ffffff',
+  },
+  'studio-paper': {
+    bg: '#f6f3ec', text: '#34372d', subtext: '#686b60',
+    cardBg: '#ffffff', cardText: '#34372d', featBg: '#34372d', featText: '#ffffff',
+  },
+  'studio-night': {
+    bg: '#15251e', text: '#f3f6ee', subtext: '#b2c4b7',
+    cardBg: '#243b2f', cardText: '#f3f6ee', featBg: '#d4e99c', featText: '#17362d',
+  },
   '1stnear': {
     bg: '#070e0c',
     text: '#e8efea',

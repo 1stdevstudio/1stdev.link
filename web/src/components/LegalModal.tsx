@@ -19,6 +19,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ initialTab = 'terms', on
   const content = legalDocuments[language][tab];
   const points = legalHighlights[language][tab];
   const privacy = tab === 'privacy';
+  const documentPath = `/${tab}?lang=${language}`;
 
   useEffect(() => { setTab(initialTab); }, [initialTab]);
   useEffect(() => {
@@ -34,8 +35,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ initialTab = 'terms', on
     setTab(value);
   };
   const copyLink = async () => {
-    const url = new URL(window.location.href);
-    url.searchParams.set('legal', tab);
+    const url = new URL(documentPath, window.location.origin);
     try {
       await navigator.clipboard.writeText(url.toString());
       setCopied(true);
@@ -43,7 +43,8 @@ export const LegalModal: React.FC<LegalModalProps> = ({ initialTab = 'terms', on
   };
   const jumpTo = (index: number) => {
     const node = document.getElementById(`legal-${tab}-${index}`);
-    node?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    node?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
   };
 
   return (
@@ -66,7 +67,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ initialTab = 'terms', on
               {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
               {copied ? tx('Tersalin', 'Copied') : tx('Salin tautan', 'Copy link')}
             </button>
-            <a href={`/${tab}${language === 'en' ? '?lang=en' : ''}`} target="_blank" rel="noopener noreferrer">
+            <a href={documentPath} target="_blank" rel="noopener noreferrer">
               <FileText size={15} aria-hidden="true" />{tx('Halaman penuh', 'Full page')}<ArrowUpRight size={14} aria-hidden="true" />
             </a>
           </div>

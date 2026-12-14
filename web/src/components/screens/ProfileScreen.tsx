@@ -54,7 +54,7 @@ interface ProfileScreenProps {
   onOpenSaveAccount: () => void;
   onUpdateTheme: (theme: string) => void;
   onUpdateAvatarShape: (shape: 'circle' | 'squircle' | 'rounded') => void;
-  onUpdateStyle?: (style: Partial<BioProfileStyle>) => void;
+  onUpdateStyle?: (style: Partial<BioProfileStyle>) => Promise<void>;
   onReorderLinks: (links: LinkItem[]) => void;
   onDeleteLink: (id: string) => void;
   onRemoveFromProfile: (id: string) => Promise<void>;
@@ -67,6 +67,9 @@ interface ProfileScreenProps {
 type BuilderTab = 'content' | 'design' | 'preview';
 
 const THEMES: { id: string; name: [string, string] }[] = [
+  { id: 'studio-forest', name: ['Hutan Studio', 'Studio Forest'] },
+  { id: 'studio-paper', name: ['Kertas Studio', 'Studio Paper'] },
+  { id: 'studio-night', name: ['Malam Studio', 'Studio Night'] },
   { id: '1stnear', name: ['1stdev', '1stdev'] },
   { id: 'obsidian', name: ['Obsidian', 'Obsidian'] },
   { id: 'clean-paper', name: ['Kertas', 'Paper'] },
@@ -191,6 +194,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
   const coverFileRef = useRef<HTMLInputElement>(null);
   const bgFileRef = useRef<HTMLInputElement>(null);
+  const uploadRevision = useRef({ cover: 0, background: 0 });
+  useEffect(() => () => { uploadRevision.current.cover++; uploadRevision.current.background++; }, []);
 
   const baseUrl = import.meta.env.VITE_API_URL || window.location.origin;
   const shortHost = baseUrl.replace(/^https?:\/\//, '');
@@ -228,41 +233,54 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
   const handleCropComplete = async (croppedBlob: Blob) => {
     const currentType = cropState.type;
+    const revision = ++uploadRevision.current[currentType];
+    const token = localStorage.getItem('edgelink_token');
+    const isCurrent = () => revision === uploadRevision.current[currentType] && token === localStorage.getItem('edgelink_token');
     setCropState({ isOpen: false, file: null, type: 'cover' });
 
     if (currentType === 'cover') {
       setUploadingCover(true);
       try {
         const url = await api.uploadMedia(croppedBlob, 'cover');
-        onUpdateStyle?.({ cover_url: url });
-        onToast(tx('Banner cover berhasil dipasang', 'Cover banner updated'));
+        if (!isCurrent()) return;
+        await onUpdateStyle?.({ cover_url: url });
+        if (isCurrent()) onToast(tx('Banner cover berhasil dipasang', 'Cover banner updated'));
       } catch (err: any) {
-        onToast(err?.message || tx('Gagal mengunggah cover', 'Failed to upload cover'));
+        if (isCurrent()) onToast(err?.message || tx('Gagal mengunggah cover', 'Failed to upload cover'));
       } finally {
-        setUploadingCover(false);
+        if (revision === uploadRevision.current.cover) setUploadingCover(false);
       }
     } else {
       setUploadingBg(true);
       try {
         const url = await api.uploadMedia(croppedBlob, 'background');
-        onUpdateStyle?.({ bg_image: url, bg: 'image', bg_dim: bgDim || 40 });
-        onToast(tx('Gambar latar berhasil dipasang', 'Background image updated'));
+        if (!isCurrent()) return;
+        await onUpdateStyle?.({ bg_image: url, bg: 'image', bg_dim: bgDim || 40 });
+        if (isCurrent()) onToast(tx('Gambar latar berhasil dipasang', 'Background image updated'));
       } catch (err: any) {
-        onToast(err?.message || tx('Gagal mengunggah latar', 'Failed to upload background'));
+        if (isCurrent()) onToast(err?.message || tx('Gagal mengunggah latar', 'Failed to upload background'));
       } finally {
-        setUploadingBg(false);
+        if (revision === uploadRevision.current.background) setUploadingBg(false);
       }
     }
   };
 
-  const handleRemoveCover = () => {
-    onUpdateStyle?.({ cover_url: '' });
-    onToast(tx('Banner cover dihapus', 'Cover banner removed'));
+  const handleRemoveCover = async () => {
+    try {
+      await onUpdateStyle?.({ cover_url: '' });
+      onToast(tx('Banner cover dihapus', 'Cover banner removed'));
+    } catch {
+      onToast(tx('Perubahan cover belum tersimpan', 'Cover change has not been saved'));
+    }
   };
 
-  const handleRemoveBg = () => {
-    onUpdateStyle?.({ bg_image: '', bg: 'dark' });
-    onToast(tx('Gambar latar dihapus', 'Background image removed'));
+  const handleRemoveBg = async () => {
+    try {
+      await onUpdateStyle?.({ bg_image: '', bg: 'dark' });
+      onToast(tx('Gambar latar dihapus', 'Background image removed'));
+    } catch {
+      onToast(tx('Perubahan latar belum tersimpan', 'Background change has not been saved'));
+    }
   };
 
   const handleToggleBgFx = (fxName: string) => {
@@ -357,8 +375,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     <div className="panel3-builder flex flex-col gap-4">
       <header className="workspace-page-head">
         <p className="workspace-eyebrow">{tx('STUDIO HALAMAN', 'PAGE STUDIO')}</p>
-        <h1 className="workspace-page-title">{tx('Halaman Saya', 'My Page')}</h1>
-        <p className="workspace-page-subtitle">{tx('Atur konten dan tampilan halaman, lalu lihat hasilnya secara langsung.', 'Customize your content and design, then preview the result live.')}</p>
+        <h1 className="workspace-page-title">{tx('Buat terasa milikmu.', 'Make it yours.')}</h1>
+        <p className="workspace-page-subtitle">{tx('Susun isi, atur tampilan, lalu periksa hasilnya.', 'Arrange your content, choose a look, and preview the result.')}</p>
       </header>
       {/* Tab builder */}
       <div className="studio-tabs panel3-builder-tabs" role="tablist" aria-label={tx('Bagian editor halaman', 'Page editor sections')}>
@@ -369,9 +387,19 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             role="tab"
             id={`tab-${id}`}
             aria-selected={tab === id}
+            tabIndex={tab === id ? 0 : -1}
             aria-controls={`panel-${id}`}
             className={mobileOnly ? 'tab-mobile' : ''}
             onClick={() => handleSubTabChange(id)}
+            onKeyDown={(event) => {
+              if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+              event.preventDefault();
+              const visible = tabs.filter((item) => !item.mobileOnly || window.innerWidth < 1024);
+              const current = visible.findIndex((item) => item.id === id);
+              const next = event.key === 'Home' ? 0 : event.key === 'End' ? visible.length - 1 : (current + (event.key === 'ArrowRight' ? 1 : -1) + visible.length) % visible.length;
+              handleSubTabChange(visible[next].id);
+              document.getElementById(`tab-${visible[next].id}`)?.focus();
+            }}
           >
             <Icon size={16} strokeWidth={1.75} />
             <span>{label}</span>
@@ -445,8 +473,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <AlertTriangle size={16} strokeWidth={1.75} className="shrink-0" />
             <span className="grow text-left">
               {tx(
-                'Tersimpan di browser ini saja. Simpan dengan email agar halaman tidak hilang.',
-                'Saved in this browser only. Save with email so you do not lose it.'
+                'Akses akun tamu bergantung pada browser ini. Hubungkan email agar bisa masuk dari perangkat lain.',
+                'Guest access depends on this browser. Connect email to sign in from another device.'
               )}
             </span>
             <span className="font-semibold shrink-0">{tx('Simpan', 'Save')}</span>

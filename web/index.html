@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>1stdev.link — Link Bio &amp; Link Pendek Gratis</title>
-    <meta name="description" content="Buat halaman link bio dan link pendek gratis di 1stdev.link. Kumpulkan tautan Instagram, TikTok, WhatsApp, dan toko online dalam satu tempat." />
+    <title>1stdev.link — Link Bio, Katalog &amp; Link Pendek Gratis</title>
+    <meta name="description" content="Buat link bio, katalog, dan link pendek gratis. Satukan karya, produk, dan kontak dalam satu halaman yang bisa disesuaikan. Mulai tanpa daftar." />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <link rel="canonical" href="https://1stdev.link/" />
     <meta name="theme-color" content="#f7f9f7" />
@@ -17,8 +17,8 @@
     <meta property="og:locale" content="id_ID" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:url" content="https://1stdev.link/" />
-    <meta property="og:title" content="1stdev.link — Satu Link untuk Semua" />
-    <meta property="og:description" content="Buat link bio dan link pendek gratis. Bagikan profil, WhatsApp, toko, dan media sosial dari satu halaman." />
+    <meta property="og:title" content="1stdev.link — Karya, toko, dan ceritamu." />
+    <meta property="og:description" content="Dalam satu link. Satukan tautan, katalog, dan kontak dalam halaman yang terasa milikmu. Mulai gratis tanpa daftar." />
     <meta property="og:image" content="https://1stdev.link/og.png?v=20261109" />
     <meta property="og:image:secure_url" content="https://1stdev.link/og.png?v=20261109" />
     <meta property="og:image:width" content="1200" />
@@ -26,8 +26,8 @@
     <meta property="og:image:alt" content="1stdev.link — Satu link untuk semua yang kamu bagikan" />
     <meta property="og:image:type" content="image/png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="1stdev.link — Satu Link untuk Semua" />
-    <meta name="twitter:description" content="Buat link bio dan link pendek gratis. Bagikan profil, WhatsApp, toko, dan media sosial dari satu halaman." />
+    <meta name="twitter:title" content="1stdev.link — Karya, toko, dan ceritamu." />
+    <meta name="twitter:description" content="Dalam satu link. Satukan tautan, katalog, dan kontak dalam halaman yang terasa milikmu. Mulai gratis tanpa daftar." />
     <meta name="twitter:image" content="https://1stdev.link/og.png?v=20261109" />
     <meta name="twitter:image:alt" content="1stdev.link — Satu link untuk semua yang kamu bagikan" />
 
@@ -39,84 +39,139 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
 
     <!-- Data terstruktur: entitas, aplikasi, dan FAQ (dibaca mesin pencari & mesin jawab AI) -->
     <script type="application/ld+json">
+      {
+  "@context": "https://schema.org",
+  "@graph": [
     {
-      "@context": "https://schema.org",
-      "@graph": [
+      "@type": "Organization",
+      "@id": "https://1stdev.space/#organization",
+      "name": "1stdev.space",
+      "url": "https://1stdev.space",
+      "logo": "https://1stdev.link/icon-512.png"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://1stdev.link/#website",
+      "name": "1stdev.link",
+      "url": "https://1stdev.link/",
+      "inLanguage": [
+        "id",
+        "en"
+      ],
+      "publisher": {
+        "@id": "https://1stdev.space/#organization"
+      }
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://1stdev.link/#app",
+      "name": "1stdev.link",
+      "url": "https://1stdev.link/",
+      "description": "Buat link bio, katalog, dan link pendek gratis. Satukan karya, produk, dan kontak dalam satu halaman yang bisa disesuaikan.",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Web, iOS, Android",
+      "browserRequirements": "Requires JavaScript",
+      "inLanguage": [
+        "id",
+        "en"
+      ],
+      "image": "https://1stdev.link/og.png?v=20261109",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "IDR",
+        "availability": "https://schema.org/InStock"
+      },
+      "featureList": [
+        "Halaman profil link bio di 1stdev.link/@nama",
+        "Link pendek dengan agregat klik per hari dan negara",
+        "Katalog, kontak WhatsApp, jam operasional, dan lokasi usaha",
+        "QR Code untuk halaman dan link",
+        "Mulai sebagai tamu, simpan akun dengan kode OTP email",
+        "Tanpa iklan dan tanpa pelacak pihak ketiga di halaman profil",
+        "REST API untuk developer"
+      ],
+      "publisher": {
+        "@id": "https://1stdev.space/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://1stdev.link/#website"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://1stdev.link/#homepage",
+      "url": "https://1stdev.link/",
+      "name": "1stdev.link — Link Bio, Katalog & Link Pendek Gratis",
+      "description": "Karya, toko, dan ceritamu. Dalam satu link. Satukan tautan, katalog, dan kontak dalam halaman yang terasa milikmu.",
+      "inLanguage": "id",
+      "dateModified": "2026-12-14",
+      "isPartOf": {
+        "@id": "https://1stdev.link/#website"
+      },
+      "about": {
+        "@id": "https://1stdev.link/#app"
+      },
+      "relatedLink": [
+        "https://1stdev.link/privacy",
+        "https://1stdev.link/terms",
+        "https://1stdev.link/docs"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://1stdev.link/#faq",
+      "inLanguage": "id",
+      "mainEntity": [
         {
-          "@type": "Organization",
-          "@id": "https://1stdev.space/#organization",
-          "name": "1stdev.space",
-          "url": "https://1stdev.space",
-          "logo": "https://1stdev.link/icon-512.png"
+          "@type": "Question",
+          "name": "Perlu membuat akun terlebih dahulu?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Kamu bisa mulai sebagai tamu. Simpan akun dengan email agar halaman dan linkmu bisa dikelola kembali dari perangkat lain."
+          }
         },
         {
-          "@type": "WebSite",
-          "@id": "https://1stdev.link/#website",
-          "name": "1stdev.link",
-          "alternateName": "1stdev.link",
-          "url": "https://1stdev.link/",
-          "inLanguage": ["id", "en"],
-          "publisher": { "@id": "https://1stdev.space/#organization" }
+          "@type": "Question",
+          "name": "Apakah 1stdev.link gratis?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ya. Kamu bisa membuat halaman bio, link pendek, dan QR tanpa kartu kredit. Halaman publik tidak menampilkan iklan."
+          }
         },
         {
-          "@type": "WebApplication",
-          "@id": "https://1stdev.link/#app",
-          "name": "1stdev.link",
-          "alternateName": "Link bio dan link pendek gratis",
-          "url": "https://1stdev.link/",
-          "description": "Layanan link bio dan pemendek link gratis 100%. Satu halaman untuk semua link Instagram, TikTok, dan WhatsApp, plus link pendek dengan statistik klik. Tanpa iklan, tanpa daftar.",
-          "applicationCategory": "UtilitiesApplication",
-          "operatingSystem": "Web, iOS, Android",
-          "browserRequirements": "Requires JavaScript",
-          "inLanguage": ["id", "en"],
-          "image": "https://1stdev.link/og.png?v=20261109",
-          "isAccessibleForFree": true,
-          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "IDR", "availability": "https://schema.org/InStock" },
-          "featureList": [
-            "Halaman profil link bio di 1stdev.link/@nama",
-            "Link pendek dengan statistik klik per hari dan negara",
-            "Blok WhatsApp dengan nomor dan pesan awal",
-            "Blok link, sorotan, video, toko online, lokasi, media sosial, judul, teks, dan garis pemisah",
-            "30 template blok siap pakai",
-            "Tema warna dan gaya tombol yang bisa diatur",
-            "Mulai tanpa daftar, simpan akun dengan kode OTP email",
-            "Tanpa iklan dan tanpa pelacak pihak ketiga di halaman profil",
-            "REST API untuk developer"
-          ],
-          "publisher": { "@id": "https://1stdev.space/#organization" },
-          "isPartOf": { "@id": "https://1stdev.link/#website" }
+          "@type": "Question",
+          "name": "Bisa hanya membuat link pendek?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Bisa. Pilih Pendekkan link untuk langsung mengelola tautan, tanpa perlu mengatur halaman bio terlebih dahulu."
+          }
         },
         {
-          "@type": "WebPage",
-          "@id": "https://1stdev.link/#homepage",
-          "url": "https://1stdev.link/",
-          "name": "1stdev.link — Link Bio & Link Pendek Gratis",
-          "description": "Buat halaman link bio dan link pendek gratis tanpa harus mendaftar terlebih dahulu.",
-          "inLanguage": "id",
-          "dateModified": "2026-11-09",
-          "isPartOf": { "@id": "https://1stdev.link/#website" },
-          "about": { "@id": "https://1stdev.link/#app" },
-          "relatedLink": ["https://1stdev.link/privacy", "https://1stdev.link/terms", "https://1stdev.link/docs"]
+          "@type": "Question",
+          "name": "Bagaimana perubahan disimpan?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Editor menyimpan perubahan secara otomatis. Periksa status penyimpanan sebelum menutup halaman. Jika penyimpanan gagal, gunakan tombol coba lagi di editor."
+          }
         },
         {
-          "@type": "FAQPage",
-          "@id": "https://1stdev.link/#faq",
-          "inLanguage": "id",
-          "mainEntity": [
-            { "@type": "Question", "name": "Apa itu 1stdev.link?", "acceptedAnswer": { "@type": "Answer", "text": "1stdev.link adalah layanan link bio dan pemendek link gratis dari 1stdev.space. Kamu mendapat satu halaman profil untuk semua link, plus link pendek dengan statistik klik." } },
-            { "@type": "Question", "name": "Apakah 1stdev.link benar-benar gratis?", "acceptedAnswer": { "@type": "Answer", "text": "Ya, gratis 100%. Tidak ada paket berbayar, tidak ada fitur yang dikunci, dan tidak ada iklan di halaman profil." } },
-            { "@type": "Question", "name": "Apakah harus daftar akun?", "acceptedAnswer": { "@type": "Answer", "text": "Tidak. Langsung mulai sebagai tamu. Simpan akun dengan email lewat kode OTP sekali pakai agar dashboard bisa dibuka di perangkat lain." } },
-            { "@type": "Question", "name": "Bagaimana cara membuat link bio Instagram atau TikTok?", "acceptedAnswer": { "@type": "Answer", "text": "Buka 1stdev.link, pilih Halaman profil, tambahkan link, lalu salin alamat 1stdev.link/@nama ke kolom bio Instagram atau TikTok." } },
-            { "@type": "Question", "name": "Bisa membuat link WhatsApp dengan pesan otomatis?", "acceptedAnswer": { "@type": "Answer", "text": "Bisa. Tambahkan blok WhatsApp, isi nomor dan pesan awal. Pengunjung yang mengetuk tombol langsung membuka chat dengan pesan itu." } },
-            { "@type": "Question", "name": "Apakah pengunjung halaman profil dilacak?", "acceptedAnswer": { "@type": "Answer", "text": "Tidak ada pelacak pihak ketiga atau cookie iklan. Statistik disimpan sebagai angka agregat klik per hari dan negara, tanpa identitas pengunjung." } }
-          ]
+          "@type": "Question",
+          "name": "Apa yang dihitung dalam statistik?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Statistik merangkum klik shortlink menurut hari dan negara, dengan tanggal UTC. Klik bukan jumlah orang unik, chat terkirim, atau penjualan."
+          }
         }
       ]
     }
+  ]
+}
     </script>
   </head>
   <body class="antialiased selection:bg-[#d7f1e3] selection:text-[#17362d]" style="background-color: #f7f9f7;">
@@ -126,74 +181,57 @@
       Crawlers and browsers without JavaScript see real product information.
     -->
     <div id="root" data-seo-fallback="landing">
-      <main>
-        <section class="min-h-screen flex items-center justify-center p-6 sm:p-8">
-          <div class="w-full max-w-[440px] flex flex-col gap-6">
-            <div class="flex items-center gap-2.5 font-bold text-base text-[var(--tx)]">
-              <span class="w-7 h-7 grid place-items-center" aria-hidden="true">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112" width="27" height="27" aria-hidden="true"><path fill="#0DAD62" d="M27 25c0-4 2-7 6-9L78 1c11-4 19 2 19 13v50c0 8-3 13-10 17l-10 6V34c0-11-7-16-16-12L27 39z"/><path fill="#91D6AE" d="M26 34c0-3 2-6 5-7L70 12c10-4 18 2 18 13v41c0 7-4 12-10 15l-9 5V37c0-9-7-14-16-10L26 41z"/><path fill="#064A36" d="M14 50 56 32c10-4 18 2 18 13v38c0 8-4 13-11 17l-29 12c-8 4-14 0-14-8V72L9 77C2 80 0 76 0 69V63c0-6 4-10 14-13z"/></svg>
-              </span>
-              <span class="truncate">1stdev.link <span class="font-normal text-[var(--tx2)]">by 1stdev.space</span></span>
+      <div class="link-landing">
+        <header class="ll-wrap ll-page-header">
+          <a href="/" class="ll-footer-brand" aria-label="1stdev.link"><strong>1stdev.link</strong></a>
+        </header>
+        <main id="landing-main">
+          <section class="ll-wrap ll-how" aria-labelledby="fallback-title">
+            <div class="ll-section-intro">
+              <p class="ll-kicker">Ruang kecil. Kemungkinan besar.</p>
+              <h1 id="fallback-title" class="ll-hero-title">Karya, toko, dan ceritamu. <span>Dalam satu link.</span></h1>
+              <p>Satukan tautan, katalog, dan kontak dalam halaman yang terasa milikmu. Siap dibagikan ke mana saja.</p>
+              <p>Mulai tanpa daftar. Tanpa iklan. Buat halaman gratis atau pendekkan link sesuai kebutuhanmu.</p>
             </div>
-            <div class="flex flex-col gap-2">
-              <h1 class="text-2xl font-bold leading-tight tracking-tight text-[var(--tx)]">Satu link untuk semua yang kamu bagikan.</h1>
-              <p class="text-[14px] text-[var(--tx2)] leading-relaxed">Gratis, tanpa iklan, tanpa daftar. Pilih yang ingin kamu buat dulu, yang lain bisa menyusul.</p>
+            <div class="ll-section-intro">
+              <h2>Mulai dari yang kamu butuhkan.</h2>
+              <p><strong>Kreator:</strong> karya, portofolio, kanal sosial, dan kontak kerja sama.</p>
+              <p><strong>Usaha / UMKM:</strong> katalog, jam buka, lokasi, dan kontak usaha dalam satu tempat.</p>
+              <p><strong>Afiliasi:</strong> produk pilihan, rekomendasi, dan tautan belanja yang tertata.</p>
             </div>
-            <div class="flex flex-col gap-3">
-              <div class="flex items-start gap-3.5 w-full p-4 rounded-[var(--r3)] bg-[var(--s1)]">
-                <div>
-                  <h2 class="text-[15px] font-semibold text-[var(--tx)]">Halaman profil (link bio)</h2>
-                  <p class="text-[13px] text-[var(--tx2)] mt-0.5 leading-snug">Satu halaman berisi semua link kamu, untuk bio Instagram, TikTok, atau WhatsApp.</p>
-                </div>
+          </section>
+          <section id="panduan" class="ll-features-band" aria-labelledby="fallback-features">
+            <div class="ll-wrap ll-features">
+              <div class="ll-section-intro">
+                <h2 id="fallback-features">Satu halaman untuk berkarya dan menjalankan usaha.</h2>
+                <p>Link bio dan link pendek gratis untuk kreator dan UMKM.</p>
               </div>
-              <div class="flex items-start gap-3.5 w-full p-4 rounded-[var(--r3)] bg-[var(--s1)]">
-                <div>
-                  <h2 class="text-[15px] font-semibold text-[var(--tx)]">Pendekkan link</h2>
-                  <p class="text-[13px] text-[var(--tx2)] mt-0.5 leading-snug">Ubah link panjang jadi pendek dan lihat berapa kali diklik.</p>
-                </div>
+              <div class="ll-features-grid">
+                <article><h3>Link bio gratis untuk Instagram dan TikTok</h3><p>Kumpulkan portofolio, video, media sosial, dan kontak WhatsApp di satu halaman publik yang bisa kamu atur.</p></article>
+                <article><h3>Link pendek gratis dengan statistik klik</h3><p>Ringkas URL panjang dan lihat agregat klik per hari serta negara. Kamu bisa membuat shortlink tanpa mengatur halaman bio.</p></article>
+                <article><h3>Katalog online sederhana untuk UMKM</h3><p>Tampilkan produk atau layanan, jam operasional, dan lokasi. Pengunjung bisa melanjutkan percakapan lewat WhatsApp.</p></article>
+                <article><h3>QR Code untuk halaman dan link</h3><p>Sesuaikan tampilan QR, lalu unduh untuk kemasan, poster, kartu nama, atau meja usaha.</p></article>
               </div>
             </div>
-            <a href="/" class="btn btn-p btn-w">Mulai gratis</a>
+          </section>
+          <section class="ll-wrap ll-faq" aria-labelledby="fallback-faq">
+            <div class="ll-section-intro"><p class="ll-kicker">Sebelum mulai</p><h2 id="fallback-faq">Yang mungkin ingin kamu tahu.</h2><p>Editor membutuhkan JavaScript. Dokumentasi dan informasi layanan tetap dapat dibaca.</p></div>
+            <div class="ll-faq-list">
+              <details><summary>Perlu membuat akun terlebih dahulu?</summary><p>Kamu bisa mulai sebagai tamu. Simpan akun dengan email agar halaman dan linkmu bisa dikelola kembali dari perangkat lain.</p></details>
+              <details><summary>Apakah 1stdev.link gratis?</summary><p>Ya. Kamu bisa membuat halaman bio, link pendek, dan QR tanpa kartu kredit. Halaman publik tidak menampilkan iklan.</p></details>
+              <details><summary>Bisa hanya membuat link pendek?</summary><p>Bisa. Pilih Pendekkan link untuk langsung mengelola tautan, tanpa perlu mengatur halaman bio terlebih dahulu.</p></details>
+              <details><summary>Bagaimana perubahan disimpan?</summary><p>Editor menyimpan perubahan secara otomatis. Periksa status penyimpanan sebelum menutup halaman. Jika penyimpanan gagal, gunakan tombol coba lagi di editor.</p></details>
+              <details><summary>Apa yang dihitung dalam statistik?</summary><p>Statistik merangkum klik shortlink menurut hari dan negara, dengan tanggal UTC. Klik bukan jumlah orang unik, chat terkirim, atau penjualan.</p></details>
+            </div>
+          </section>
+        </main>
+        <footer class="ll-footer">
+          <div class="ll-wrap ll-footer-inner">
+            <p>1stdev.link · by <a href="https://1stdev.space">1stdev.space</a></p>
+            <nav class="ll-footer-links" aria-label="Informasi layanan"><a href="/docs">Dokumentasi API</a><a href="/privacy">Privasi</a><a href="/terms">Ketentuan</a><a href="/llms.txt?v=20261109">Ringkasan untuk AI</a></nav>
           </div>
-        </section>
-
-        <section class="max-w-[720px] mx-auto px-6 pb-16 flex flex-col gap-8 text-[var(--tx2)] text-[14px] leading-relaxed">
-          <div class="flex flex-col gap-3">
-            <h2 class="text-xl font-bold text-[var(--tx)]">Link bio dan link pendek gratis untuk kreator dan UMKM</h2>
-            <p>1stdev.link by 1stdev.space memberi kamu satu halaman profil di <strong class="text-[var(--tx)]">1stdev.link/@nama</strong> untuk semua tautan: toko online, WhatsApp, video, lokasi, dan media sosial. Tempel di bio Instagram, TikTok, X, atau YouTube. Semua fitur gratis 100%, tanpa iklan dan tanpa paket berbayar.</p>
-            <ul class="list-disc pl-5 flex flex-col gap-1">
-              <li>Mulai tanpa daftar; simpan akun dengan kode OTP email.</li>
-              <li>Blok link, sorotan, WhatsApp, video, toko online, lokasi, sosial, judul, teks, dan garis pemisah, plus 30 template siap pakai.</li>
-              <li>Link pendek dengan statistik klik per hari dan per negara. Klik bot dan pratinjau link tidak dihitung.</li>
-              <li>Halaman profil yang cepat, ringan, dan tanpa pelacak pihak ketiga.</li>
-              <li>REST API untuk developer: <a class="text-[var(--ac)]" href="/docs">dokumentasi API</a>.</li>
-            </ul>
-          </div>
-
-          <div class="flex flex-col gap-4">
-            <h2 class="text-xl font-bold text-[var(--tx)]">Pertanyaan umum</h2>
-            <div><h3 class="font-semibold text-[var(--tx)]">Apakah 1stdev.link benar-benar gratis?</h3><p>Ya, gratis 100%. Tidak ada paket berbayar, tidak ada fitur yang dikunci, dan tidak ada iklan di halaman profil.</p></div>
-            <div><h3 class="font-semibold text-[var(--tx)]">Apakah harus daftar akun?</h3><p>Tidak. Langsung mulai sebagai tamu. Simpan akun dengan email lewat kode OTP agar dashboard bisa dibuka di perangkat lain.</p></div>
-            <div><h3 class="font-semibold text-[var(--tx)]">Bagaimana cara membuat link bio Instagram atau TikTok?</h3><p>Pilih Halaman profil, tambahkan link, lalu salin alamat 1stdev.link/@nama ke kolom bio.</p></div>
-            <div><h3 class="font-semibold text-[var(--tx)]">Bisa membuat link WhatsApp dengan pesan otomatis?</h3><p>Bisa. Tambahkan blok WhatsApp, isi nomor dan pesan awal. Pengunjung langsung membuka chat dengan pesan itu.</p></div>
-            <div><h3 class="font-semibold text-[var(--tx)]">Apakah pengunjung dilacak?</h3><p>Tidak ada pelacak pihak ketiga atau cookie iklan. Statistik disimpan sebagai angka agregat, tanpa identitas pengunjung.</p></div>
-          </div>
-
-          <div lang="en" class="flex flex-col gap-3">
-            <h2 class="text-xl font-bold text-[var(--tx)]">Free link in bio and URL shortener</h2>
-            <p>1stdev.link by 1stdev.space gives you one profile page at <strong class="text-[var(--tx)]">1stdev.link/@name</strong> for all your links (shop, WhatsApp, videos, location, social profiles) plus short links with click stats. 100% free: no ads, no paid plans, no sign-up required.</p>
-            <ul class="list-disc pl-5 flex flex-col gap-1">
-              <li>Start instantly as a guest; save your account later with an email code (OTP), no password.</li>
-              <li>Blocks for links, featured buttons, WhatsApp with a pre-filled message, video, online shop, location, social, headings, text and dividers, plus 30 ready-made templates.</li>
-              <li>Short links with daily and per-country click stats. Bot and link-preview clicks are not counted.</li>
-              <li>Profile pages load quickly and have no third-party trackers or ad cookies.</li>
-              <li>The app is available in English and Indonesian.</li>
-            </ul>
-          </div>
-
-          <p class="text-[13px]">1stdev.link dibuat oleh <a class="text-[var(--ac)]" href="https://1stdev.space">1stdev.space</a>. <a class="text-[var(--ac)]" href="/llms.txt?v=20261109">Ringkasan untuk AI</a>.</p>
-        </section>
-      </main>
+        </footer>
+      </div>
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

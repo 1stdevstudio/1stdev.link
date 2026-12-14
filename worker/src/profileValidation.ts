@@ -12,7 +12,7 @@ export function validateProfilePatch(raw: unknown): { valid: true; value: Record
   if (value.avatar_url !== undefined && value.avatar_url !== null && value.avatar_url !== '') {
     if (typeof value.avatar_url !== 'string' || !validateDestinationUrl(value.avatar_url).valid) return fail('Invalid avatar_url');
   }
-  if (value.theme !== undefined && !['1stnear', 'minimal-dark', 'obsidian', 'clean-paper', 'aurora-emerald', 'midnight-neon', 'cyber-matrix', 'rose-gold'].includes(value.theme)) return fail('Invalid theme');
+  if (value.theme !== undefined && !['1stnear', 'minimal-dark', 'obsidian', 'clean-paper', 'aurora-emerald', 'midnight-neon', 'cyber-matrix', 'rose-gold', 'studio-forest', 'studio-paper', 'studio-night'].includes(value.theme)) return fail('Invalid theme');
   if (value.avatar_shape !== undefined && !['circle', 'squircle', 'rounded'].includes(value.avatar_shape)) return fail('Invalid avatar_shape');
   if (value.social_links !== undefined) {
     let social = value.social_links;

@@ -137,6 +137,46 @@ describe('mediaLifecycle: cleanupOrphanMedia', () => {
     assert.ok(!bucket.objects.has(staleCover));
   });
 
+  for (const origin of ['https://1stdev.link', 'https://link.1stnear.com', '']) {
+    it(`preserves referenced media through ${origin || 'relative /m URLs'} while cleaning only owned orphans`, async () => {
+      const bucket = new TinyFakeBucket();
+      const db = new TinyFakeDb();
+      const keys = [
+        `avatars/${userId}/0123456789abcdef.webp`,
+        `covers/${userId}/1123456789abcdef.webp`,
+        `backgrounds/${userId}/2123456789abcdef.jpg`,
+        `covers/${userId}/3123456789abcdef.png`,
+        `covers/${userId}/4123456789abcdef.webp`,
+        `covers/${userId}/5123456789abcdef.webp`,
+      ];
+      const url = (key: string) => `${origin}/m/${key}?v=legacy#preview`;
+      for (const key of keys) bucket.set(key, oldTime);
+      const orphan = `covers/${userId}/aaaaaaaaaaaaaaaa.webp`;
+      const pendingUpload = `backgrounds/${userId}/bbbbbbbbbbbbbbbb.webp`;
+      const otherOwner = 'avatars/usr_bob999/cccccccccccccccc.webp';
+      bucket.set(orphan, oldTime);
+      bucket.set(pendingUpload, recentTime);
+      bucket.set(otherOwner, oldTime);
+      db.profile = {
+        avatar_url: url(keys[0]),
+        style: JSON.stringify({ cover_url: url(keys[1]), bg_image: url(keys[2]) }),
+      };
+      db.links = [{
+        style: JSON.stringify({ thumb_url: url(keys[3]) }),
+        data_json: JSON.stringify({ items: [{ image_url: url(keys[4]) }] }),
+        destination_url: url(keys[5]),
+      }];
+
+      const deletedCount = await cleanupOrphanMedia(bucket as any, db as any, userId, now);
+
+      assert.equal(deletedCount, 1);
+      for (const key of keys) assert.ok(bucket.objects.has(key), `Referenced media lost: ${key}`);
+      assert.ok(!bucket.objects.has(orphan));
+      assert.ok(bucket.objects.has(pendingUpload));
+      assert.ok(bucket.objects.has(otherOwner));
+    });
+  }
+
   it('preserves unreferenced media that is within 24h grace window (new upload during delayed save)', async () => {
     const bucket = new TinyFakeBucket();
     const db = new TinyFakeDb();
@@ -202,6 +242,22 @@ describe('mediaLifecycle: cleanupOrphanMedia', () => {
     // Untrusted host must be rejected
     assert.equal(mediaKeyFromUrl('https://attacker.com/m/covers/u1/0123456789abcdef.webp'), null);
     assert.equal(mediaKeyFromUrl('https://phishing.site/m/avatars/u1/0123456789abcdef.webp'), null);
+    assert.equal(mediaKeyFromUrl('https://link.1stnear.com.attacker.com/m/avatars/u1/0123456789abcdef.webp'), null);
+    assert.equal(mediaKeyFromUrl('https://unrelated.1stnear.com/m/avatars/u1/0123456789abcdef.webp'), null);
+    assert.equal(mediaKeyFromUrl('https://link.1stnear.com@attacker.com/m/avatars/u1/0123456789abcdef.webp'), null);
+  });
+
+  it('normalizes relative and public-origin media paths without including query or fragment', () => {
+    const key = 'avatars/u1/0123456789abcdef.webp';
+    for (const url of [
+      `/m/${key}?download=1#preview`,
+      '/m/%61vatars/u1/0123456789abcdef.webp',
+      `https://www.1stdev.link/m/${key}?download=1`,
+      `https://LINK.1STNEAR.COM/m/${key}#preview`,
+    ]) assert.equal(mediaKeyFromUrl(url), key);
+    assert.equal(mediaKeyFromUrl('/m/%broken'), null);
+    assert.equal(mediaKeyFromUrl('//attacker.com/m/' + key), null);
+    assert.equal(mediaKeyFromUrl('ftp://link.1stnear.com/m/' + key), null);
   });
   it('persists bounded scan cursors so later objects are eventually inspected', async () => {
     const bucket = new TinyFakeBucket();
